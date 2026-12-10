@@ -21,7 +21,7 @@ namespace AgOpenGPS
                     mf.p_239.pgn[mf.p_239.hydLift] = 2;
                     if (mf.sounds.isHydLiftChange != isToolInHeadland)
                     {
-                        if (mf.sounds.isHydLiftSoundOn) mf.sounds.sndHydLiftUp.Play();
+                        // Johan fork: no sound for the lift, the screen shows it (sounds only for on/off, warning, error)
                         mf.sounds.isHydLiftChange = isToolInHeadland;
                     }
                 }
@@ -30,7 +30,7 @@ namespace AgOpenGPS
                     mf.p_239.pgn[mf.p_239.hydLift] = 1;
                     if (mf.sounds.isHydLiftChange != isToolInHeadland)
                     {
-                        if (mf.sounds.isHydLiftSoundOn) mf.sounds.sndHydLiftDn.Play();
+                        // Johan fork: no sound for the lift
                         mf.sounds.isHydLiftChange = isToolInHeadland;
                     }
                 }
@@ -154,7 +154,7 @@ namespace AgOpenGPS
             {
                 if (!mf.sounds.isBoundAlarming)
                 {
-                    mf.sounds.sndHeadland.Play();
+                    // Johan fork: silent; the headland beep with its own switch (JohanKopakkerPiep) is the one sound
                     mf.sounds.isBoundAlarming = true;
                 }
             }

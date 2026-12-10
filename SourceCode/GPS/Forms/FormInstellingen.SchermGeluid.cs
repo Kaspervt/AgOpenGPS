@@ -39,34 +39,28 @@ namespace AgOpenGPS
 
             // CSound reads the settings only in its constructor and LoadSettings does not reread them,
             // so the running flags in mf.sounds are set as well, the way ConfigData does.
-            RijAanUit(k, "Geluid bij autosturen aan / uit",
-                () => Settings.Default.setSound_isAutoSteerOn,
+            // Few sounds on purpose (Kasper 10-12): on/off of autosteer, orange when something does not work
+            // (a turn that does not fit), red when RTK is lost. Lift, sections, "turn coming" and "RTK back"
+            // are silent; the screen shows them. Red follows "Waarschuwen zonder RTK" (GPS en richting),
+            // the headland beep has its own switch (Lijnen en kopakker).
+            RijAanUit(k, "Geluiden aan",
+                () => Settings.Default.setSound_isAutoSteerOn || Settings.Default.setSound_isUturnOn,
                 v =>
                 {
                     Settings.Default.setSound_isAutoSteerOn = v;
+                    Settings.Default.setSound_isUturnOn = v;
+                    Settings.Default.setSound_isHydLiftOn = false;
+                    Settings.Default.setSound_isSectionsOn = false;
                     if (mf.sounds != null)
                     {
                         mf.sounds.isSteerSoundOn = v;
-                    }
-                    Toepassen();
-                },
-                "Een piep als het autosturen aan- of uitgaat.");
-
-            // Sounds from the steer/machine board: U-turn and hydraulic lift share one switch here
-            RijAanUit(k, "Geluid bij meldingen van de print",
-                () => Settings.Default.setSound_isUturnOn || Settings.Default.setSound_isHydLiftOn,
-                v =>
-                {
-                    Settings.Default.setSound_isUturnOn = v;
-                    Settings.Default.setSound_isHydLiftOn = v;
-                    if (mf.sounds != null)
-                    {
                         mf.sounds.isTurnSoundOn = v;
-                        mf.sounds.isHydLiftSoundOn = v;
+                        mf.sounds.isHydLiftSoundOn = false;
+                        mf.sounds.isSectionsSoundOn = false;
                     }
                     Toepassen();
                 },
-                "Piep bij een kopakkerbocht en bij de hef.");
+                "Autosturen aan en uit, en een belletje als een bocht niet lukt. RTK weg en de kopakkerpiep hebben een eigen schakelaar.");
 
             RijTekst(k, "Startfoto's", StartfotoTekst,
                 "Foto's in de map Environment, submap startfotos. Elke start een andere.");

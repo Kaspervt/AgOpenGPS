@@ -588,7 +588,7 @@ namespace AgOpenGPS
                                     {
                                         // One-shot "recovered" event
                                         Log.EventWriter("RTK Fix Recovered");
-                                        sounds.sndRTKRecoverd.Play();
+                                        // Johan fork: RTK back is silent, the status pill turns green
 
                                         sounds.RTKWasAlarming = false;
                                         RTKBackSinceUtc = DateTime.MinValue;

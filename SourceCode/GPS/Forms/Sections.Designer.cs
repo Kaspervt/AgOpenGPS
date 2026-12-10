@@ -39,9 +39,7 @@ namespace AgOpenGPS
         //Section Manual and Auto buttons on right side
         private void btnSectionMasterManual_Click(object sender, EventArgs e)
         {
-            //System.Media.SystemSounds.Asterisk.Play();
-            if (sounds.isSectionsSoundOn && (!mc.isSteerWorkSwitchEnabled || !mc.isSteerWorkSwitchManualSections))
-                sounds.sndSectionOff.Play();
+            // Johan fork: no section sounds, the buttons show the state
 
             //if Auto is on, turn it off
             autoBtnState = btnStates.Off;
@@ -83,8 +81,6 @@ namespace AgOpenGPS
 
                     autoBtnState = btnStates.Auto;
                     btnSectionMasterAuto.Image = Properties.Resources.SectionMasterOn;
-                    if (sounds.isSectionsSoundOn && (!mc.isSteerWorkSwitchEnabled || !mc.isSteerWorkSwitchManualSections))
-                        sounds.sndSectionOn.Play();
 
                     //add current track when it doesn't exist in the worked track list
                     MarkAsWorkedTrack();
@@ -95,8 +91,6 @@ namespace AgOpenGPS
 
                     autoBtnState = btnStates.Off;
                     btnSectionMasterAuto.Image = Properties.Resources.SectionMasterOff;
-                    if (sounds.isSectionsSoundOn && (!mc.isSteerWorkSwitchEnabled || !mc.isSteerWorkSwitchManualSections))
-                        sounds.sndSectionOn.Play();
                     break;
             }
 

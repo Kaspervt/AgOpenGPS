@@ -1081,7 +1081,7 @@ namespace AgOpenGPS
 
                                 if (!sounds.isBoundAlarming)
                                 {
-                                    if (sounds.isTurnSoundOn) sounds.sndBoundaryAlarm.Play();
+                                    // Johan fork: no "turn coming" sound, only when a turn fails (orange)
                                     sounds.isBoundAlarming = true;
                                 }
 
