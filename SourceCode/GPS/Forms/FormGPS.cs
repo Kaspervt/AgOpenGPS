@@ -324,7 +324,7 @@ namespace AgOpenGPS
             JohanTheme.IsOwnForm = f => f is FormStart || f is FormPerceel || f is FormWerktuig
                                         || f is FormBeheer || f is FormNieuwPerceel || f is FormVerschuif
                                         || f is FormKopakker || f is FormWerktuigBewerken || f is FormAfsluiten || f is FormLijnKeuze || f is FormGetal || f is FormInstellingen || f is FormTekst || f is FormStuurtest
-                                        || f is FormDelen || f is FormOntvangen || f is FormOntvangBar;
+                                        || f is FormDelen || f is FormOntvangen || f is FormOntvangBar || f is FormVerloop;
             if (Settings.Default.setDisplay_isJohanIcons) JohanSkin.Install();
             if (Settings.Default.setDisplay_isDriverMode)
             {
@@ -752,6 +752,34 @@ namespace AgOpenGPS
                 var snapTimer = new Timer { Interval = 12000 };
                 snapTimer.Tick += (snapSender, snapArgs) => { snapTimer.Stop(); using (var p = new FormPerceel(this)) p.ShowDialog(this); };
                 snapTimer.Start();
+            }
+
+            // Debug aid: "--verloop-test <naar> <png>" opens Verloop 14 s after start, picks <naar> (a line name
+            // or "rand"), writes the page as PNG and makes the lines, as a tap on the green button would
+            {
+                string[] vtArgs = Environment.GetCommandLineArgs();
+                int vt = Array.IndexOf(vtArgs, "--verloop-test");
+                if (vt >= 0 && vt + 2 < vtArgs.Length)
+                {
+                    string naarNaam = vtArgs[vt + 1], vtPng = vtArgs[vt + 2];
+                    var vtTimer = new Timer { Interval = 14000 };
+                    vtTimer.Tick += (vs, ve) =>
+                    {
+                        vtTimer.Stop();
+                        try
+                        {
+                            var f = new FormVerloop(this);
+                            f.Proef(naarNaam);
+                            f.Show(this);
+                            Application.DoEvents();
+                            using (var bmp = new Bitmap(f.Width, f.Height)) { f.DrawToBitmap(bmp, new Rectangle(0, 0, f.Width, f.Height)); bmp.Save(vtPng); }
+                            f.ProefMaak();
+                            Log.EventWriter("Verloop test: " + trk.gArr.Count + " tracks, current " + (trk.idx >= 0 ? trk.gArr[trk.idx].name : "none"));
+                        }
+                        catch (Exception ex) { Log.EventWriter("Verloop test failed: " + ex); }
+                    };
+                    vtTimer.Start();
+                }
             }
 
             // Debug aid: "--snapshot-form <FormType> <png>" (repeatable) opens that window with this form as

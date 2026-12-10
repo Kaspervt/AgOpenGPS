@@ -49,7 +49,38 @@ namespace AgOpenGPS
             int pad = S(14), gap = S(10), bh = S(64);
             Controls.Add(new Label { Text = "Welke lijn?", Font = JohanTheme.Font(15F, FontStyle.Bold), AutoSize = false, Bounds = new Rectangle(pad, pad, Width - 2 * pad, S(34)), TextAlign = ContentAlignment.MiddleLeft });
 
-            var lijst = new Panel { Bounds = new Rectangle(pad, pad + S(44), Width - 2 * pad, Height - pad - S(44) - S(14) - bh - gap), AutoScroll = true, BackColor = JohanTheme.Bar };
+            // below the list: make a new line, or Verloop lines between two lines or to the edge
+            int rijY = Height - S(14) - 2 * bh - gap, halfB = (Width - 2 * pad - gap) / 2;
+            var nieuw = new JohanRoundButton
+            {
+                Bounds = new Rectangle(pad, rijY, halfB, bh),
+                Text = "Lijn",
+                BackColor = JohanTheme.Panel,
+                ForeColor = JohanTheme.Text,
+                FlatStyle = FlatStyle.Flat,
+                Font = JohanTheme.Font(12F, FontStyle.Bold),
+                Image = JohanSkin.Icon("plus_licht_64", 24),
+                TextImageRelation = TextImageRelation.ImageBeforeText
+            };
+            nieuw.FlatAppearance.BorderSize = 0;
+            nieuw.Click += (s, e) => { Close(); mf.JohanOpenLijn(); };
+            Controls.Add(nieuw);
+            var verloop = new JohanRoundButton
+            {
+                Bounds = new Rectangle(pad + halfB + gap, rijY, halfB, bh),
+                Text = "Verloop",
+                BackColor = JohanTheme.Panel,
+                ForeColor = JohanTheme.Text,
+                FlatStyle = FlatStyle.Flat,
+                Font = JohanTheme.Font(12F, FontStyle.Bold),
+                Image = JohanSkin.Icon("plus_licht_64", 24),
+                TextImageRelation = TextImageRelation.ImageBeforeText
+            };
+            verloop.FlatAppearance.BorderSize = 0;
+            verloop.Click += (s, e) => { Close(); mf.JohanOpenVerloop(); };
+            Controls.Add(verloop);
+
+            var lijst = new Panel { Bounds = new Rectangle(pad, pad + S(44), Width - 2 * pad, rijY - gap - pad - S(44)), AutoScroll = true, BackColor = JohanTheme.Bar };
             lijst.MouseDown += (s, e) => stil = 0;
             Controls.Add(lijst);
             int y = 0;

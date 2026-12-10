@@ -295,10 +295,10 @@ namespace AgOpenGPS
             {
                 if (isJobStarted && trk.gArr.Count == 0) { JohanOpenLijn(); return; }
                 JohanAndereLijn();
-                // with more than one line also show the list, so the right one is one tap away
+                // also show the list, so the right line (or a new line, or Verloop) is one tap away
                 int zichtbaar = 0;
                 foreach (var t in trk.gArr) if (t.isVisible) zichtbaar++;
-                if (!isJobStarted || zichtbaar < 2) return;
+                if (!isJobStarted || zichtbaar < 1) return;
                 var open = Application.OpenForms["FormLijnKeuze"] as FormLijnKeuze;
                 if (open != null) { open.Wakker(); return; }
                 new FormLijnKeuze(this).Show(this);
@@ -493,6 +493,15 @@ namespace AgOpenGPS
             if (!isJobStarted) { TimedMessageBox(1500, "Lijn", "Eerst een perceel openen"); return; }
             if (Application.OpenForms["FormLijn"] != null) return;
             new FormLijn(this).Show(this);
+        }
+
+        // Verloop: lines that turn gradually towards another line or the far edge (FormVerloop.cs)
+        public void JohanOpenVerloop()
+        {
+            if (!isJobStarted) { TimedMessageBox(1500, "Verloop", "Eerst een perceel openen"); return; }
+            if (Application.OpenForms["FormVerloop"] != null) return;
+            using (var f = new FormVerloop(this)) f.ShowDialog(this);
+            Activate();
         }
 
         // Select a line by index, the same side effects as the AgOpenGPS cycle button
