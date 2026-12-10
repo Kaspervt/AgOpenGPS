@@ -364,7 +364,7 @@ namespace AgOpenGPS
             for (int i = 1; i <= uit.Aantal; i++)
             {
                 var c = uit.Lijn(i);
-                var trk = MaakTrack(c, half);
+                var trk = MaakTrack(mf, c, half);
                 if (trk == null) continue;
                 trk.name = "Verloop " + (nr++);
                 mf.trk.gArr.Add(trk);
@@ -380,7 +380,7 @@ namespace AgOpenGPS
 
         // centre line c becomes a track whose first pass (AgOpenGPS: reference + half a pass to the right)
         // lies exactly on c. Straight lines become AB lines, the rest curves.
-        private CTrk MaakTrack(List<vec2> c, double half)
+        internal static CTrk MaakTrack(FormGPS mf, List<vec2> c, double half)
         {
             if (c.Count < 2) return null;
             vec2 a = c[0], b = c[c.Count - 1];

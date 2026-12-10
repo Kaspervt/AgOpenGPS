@@ -491,7 +491,15 @@ namespace AgOpenGPS
         public void JohanOpenLijn()
         {
             if (!isJobStarted) { TimedMessageBox(1500, "Lijn", "Eerst een perceel openen"); return; }
-            if (Application.OpenForms["FormLijn"] != null) return;
+            if (Application.OpenForms["FormLijn"] != null || Application.OpenForms["FormLijnGrens"] != null) return;
+            // with a boundary: first offer a line along one of its sides (FormLijnGrens); "Zelf rijden" goes on to A-B
+            if (bnd.bndList.Count > 0 && bnd.bndList[0].fenceLine.Count > 3)
+            {
+                bool zelf;
+                using (var g = new FormLijnGrens(this)) { g.ShowDialog(this); zelf = g.ZelfRijden; }
+                Activate();
+                if (!zelf) return;
+            }
             new FormLijn(this).Show(this);
         }
 

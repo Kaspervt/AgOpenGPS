@@ -324,7 +324,7 @@ namespace AgOpenGPS
             JohanTheme.IsOwnForm = f => f is FormStart || f is FormPerceel || f is FormWerktuig
                                         || f is FormBeheer || f is FormNieuwPerceel || f is FormVerschuif
                                         || f is FormKopakker || f is FormWerktuigBewerken || f is FormAfsluiten || f is FormLijnKeuze || f is FormGetal || f is FormInstellingen || f is FormTekst || f is FormStuurtest
-                                        || f is FormDelen || f is FormOntvangen || f is FormOntvangBar || f is FormVerloop || f is FormAfstellen;
+                                        || f is FormDelen || f is FormOntvangen || f is FormOntvangBar || f is FormVerloop || f is FormAfstellen || f is FormLijnGrens;
             if (Settings.Default.setDisplay_isJohanIcons) JohanSkin.Install();
             if (Settings.Default.setDisplay_isDriverMode)
             {
@@ -764,6 +764,33 @@ namespace AgOpenGPS
                     var u = JohanRolLeren.Proef();
                     System.IO.File.WriteAllText(rpArgs[rp + 1], "pairs " + u.Paren + ", bias " + u.Afwijking.ToString("F3", System.Globalization.CultureInfo.InvariantCulture)
                         + ", se " + u.Onzeker.ToString("F3", System.Globalization.CultureInfo.InvariantCulture) + ", ready " + u.Klaar);
+                }
+            }
+
+            // Debug aid: "--lijngrens-test <png>" opens "Nieuwe lijn" 14 s after start, writes the page as PNG,
+            // logs the sides it found and makes the line on the preselected side
+            {
+                string[] lgArgs = Environment.GetCommandLineArgs();
+                int lg = Array.IndexOf(lgArgs, "--lijngrens-test");
+                if (lg >= 0 && lg + 1 < lgArgs.Length)
+                {
+                    string lgPng = lgArgs[lg + 1];
+                    var lgTimer = new Timer { Interval = 14000 };
+                    lgTimer.Tick += (ls, le) =>
+                    {
+                        lgTimer.Stop();
+                        try
+                        {
+                            var f = new FormLijnGrens(this);
+                            f.Show(this);
+                            Application.DoEvents();
+                            using (var bmp = new Bitmap(f.Width, f.Height)) { f.DrawToBitmap(bmp, new Rectangle(0, 0, f.Width, f.Height)); bmp.Save(lgPng); }
+                            System.IO.File.WriteAllText(lgPng + ".txt", f.ProefTekst());
+                            f.ProefMaak();
+                        }
+                        catch (Exception ex) { System.IO.File.WriteAllText(lgPng + ".txt", "failed: " + ex); }
+                    };
+                    lgTimer.Start();
                 }
             }
 
