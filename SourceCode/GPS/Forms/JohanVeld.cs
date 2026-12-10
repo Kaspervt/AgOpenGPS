@@ -216,6 +216,10 @@ namespace AgOpenGPS
             return false;
         }
 
+        // ---- roll zero learning (page Afstellen); made on first use, keeps running while the page is closed
+        private JohanRolLeren johanRolLeren;
+        public JohanRolLeren RolLeren => johanRolLeren ?? (johanRolLeren = new JohanRolLeren(this));
+
         // ---- headland beep: one tone when the tool (or a point so many metres ahead of it) crosses the headland line
         private bool johanInKop, johanKopBekend;
         public void JohanKopakkerPiep()

@@ -324,7 +324,7 @@ namespace AgOpenGPS
             JohanTheme.IsOwnForm = f => f is FormStart || f is FormPerceel || f is FormWerktuig
                                         || f is FormBeheer || f is FormNieuwPerceel || f is FormVerschuif
                                         || f is FormKopakker || f is FormWerktuigBewerken || f is FormAfsluiten || f is FormLijnKeuze || f is FormGetal || f is FormInstellingen || f is FormTekst || f is FormStuurtest
-                                        || f is FormDelen || f is FormOntvangen || f is FormOntvangBar || f is FormVerloop;
+                                        || f is FormDelen || f is FormOntvangen || f is FormOntvangBar || f is FormVerloop || f is FormAfstellen;
             if (Settings.Default.setDisplay_isJohanIcons) JohanSkin.Install();
             if (Settings.Default.setDisplay_isDriverMode)
             {
@@ -752,6 +752,19 @@ namespace AgOpenGPS
                 var snapTimer = new Timer { Interval = 12000 };
                 snapTimer.Tick += (snapSender, snapArgs) => { snapTimer.Stop(); using (var p = new FormPerceel(this)) p.ShowDialog(this); };
                 snapTimer.Start();
+            }
+
+            // Debug aid: "--rol-proef <txt>" runs the roll zero calculation on a made-up there-and-back drive
+            // (slope 3 degrees, sensor bias +1,2 degrees) and writes the outcome to the text file
+            {
+                string[] rpArgs = Environment.GetCommandLineArgs();
+                int rp = Array.IndexOf(rpArgs, "--rol-proef");
+                if (rp >= 0 && rp + 1 < rpArgs.Length)
+                {
+                    var u = JohanRolLeren.Proef();
+                    System.IO.File.WriteAllText(rpArgs[rp + 1], "pairs " + u.Paren + ", bias " + u.Afwijking.ToString("F3", System.Globalization.CultureInfo.InvariantCulture)
+                        + ", se " + u.Onzeker.ToString("F3", System.Globalization.CultureInfo.InvariantCulture) + ", ready " + u.Klaar);
+                }
             }
 
             // Debug aid: "--verloop-test <naar> <png>" opens Verloop 14 s after start, picks <naar> (a line name

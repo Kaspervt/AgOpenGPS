@@ -92,6 +92,17 @@ namespace AgOpenGPS
                     mf.TimedMessageBox(2000, "Wielhoek nulstellen", "Deze stand is nu recht vooruit");
                 }
             };
+            // Learn wheel angle zero and roll zero while driving (our own page)
+            Action afstellenOpenen = () =>
+            {
+                using (var f = new FormAfstellen(mf))
+                {
+                    f.ShowDialog(this);
+                }
+            };
+            RijKnoppen(k, "Afstellen tijdens het rijden", "Wielhoek en hellingsensor leren zichzelf; jij tikt alleen op Overnemen",
+                ("Openen", afstellenOpenen));
+
             RijStatus(k, "Wielhoek nulstellen",
                 () => Math.Abs(mf.mc.actualSteerAngleDegrees) < 0.5 ? JohanTheme.Green : JohanTheme.Grey,
                 () => "Nu " + Komma(mf.mc.actualSteerAngleDegrees, 1) + "°",
