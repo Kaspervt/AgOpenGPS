@@ -1,0 +1,27 @@
+GPS op de tablet zetten of bijwerken
+
+1. Sluit het GPS-programma af als het open staat (aan/uit-knop rechtsboven).
+2. Dubbelklik op Installeer.
+3. Windows vraagt een keer of het programma wijzigingen mag aanbrengen: klik Ja.
+4. Aan het eind staat een lijstje met wat er gedaan is. Daarna start het GPS-programma.
+
+Een tweede keer draaien werkt alleen het programma bij. Percelen, lijnen en instellingen blijven staan.
+
+Uit het GPS-programma naar Windows: de Windows-knop op de tablet.
+Terug naar het GPS-programma: GPS op het bureaublad.
+
+Wat het pakket doet:
+- programma in C:\AgOpenGPS, start vanzelf als de tablet aangaat
+- percelen, trekkers en werktuigen (alleen wat er nog niet is)
+- tablet slaapt niet aan de lader, usb-poorten blijven aan
+- Windows herstart niet voor updates zolang iemand ingelogd is
+- geen Windows-meldingen over het scherm
+- Nederlandse tijd
+- netwerkpoort (als die er is) krijgt 192.168.5.10 voor de stuurprint
+- firewall laat de stuurprint door
+- Tailscale en RustDesk als ze in de map extra staan; RustDesk deelt het scherm alleen als Johan het zelf opent
+
+Zelf doen (eenmalig):
+- automatisch inloggen: Windows-toets, netplwiz, vinkje uit, wachtwoord intikken
+- Tailscale openen en inloggen
+- in het GPS-programma: Instellingen, Verbindingen instellen, poort van de print kiezen
