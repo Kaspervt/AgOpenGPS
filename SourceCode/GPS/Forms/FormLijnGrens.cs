@@ -347,6 +347,16 @@ namespace AgOpenGPS
 
         // test aid (FormGPS "--lijngrens-test <png>"): write the page, then make the line on the chosen side
         public void ProefMaak() => Maak();
+        // "knop" presses "Langs de kant" once; any other text taps the map on the middle of the side with that name
+        public void ProefKies(string wat)
+        {
+            if (wat == "knop") { btnKant.PerformClick(); return; }
+            var k = kanten.Find(x => x.Naam == wat);
+            if (k == null || naarScherm == null) return;
+            var mid = k.Punten[k.Punten.Count / 2];
+            var sp = naarScherm(mid.easting, mid.northing);
+            KiesOpKaart(new Point((int)sp.X, (int)sp.Y));
+        }
         public string ProefTekst()
         {
             var parts = new List<string>();

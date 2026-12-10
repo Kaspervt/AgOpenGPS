@@ -767,8 +767,9 @@ namespace AgOpenGPS
                 }
             }
 
-            // Debug aid: "--lijngrens-test <png>" opens "Nieuwe lijn" 14 s after start, writes the page as PNG,
-            // logs the sides it found and makes the line on the preselected side
+            // Debug aid: "--lijngrens-test <png> [kant|knop]" opens "Nieuwe lijn" 14 s after start, optionally taps
+            // a side on the map or presses "Langs de kant", writes the page as PNG, logs the sides it found and
+            // makes the line on the chosen side
             {
                 string[] lgArgs = Environment.GetCommandLineArgs();
                 int lg = Array.IndexOf(lgArgs, "--lijngrens-test");
@@ -784,6 +785,12 @@ namespace AgOpenGPS
                             var f = new FormLijnGrens(this);
                             f.Show(this);
                             Application.DoEvents();
+                            if (lg + 2 < lgArgs.Length && !lgArgs[lg + 2].StartsWith("--"))
+                            {
+                                f.Refresh();   // the map must be painted once before a tap can be placed
+                                f.ProefKies(lgArgs[lg + 2]);
+                                Application.DoEvents();
+                            }
                             using (var bmp = new Bitmap(f.Width, f.Height)) { f.DrawToBitmap(bmp, new Rectangle(0, 0, f.Width, f.Height)); bmp.Save(lgPng); }
                             System.IO.File.WriteAllText(lgPng + ".txt", f.ProefTekst());
                             f.ProefMaak();
