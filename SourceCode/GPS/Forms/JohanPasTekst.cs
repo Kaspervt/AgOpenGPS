@@ -20,6 +20,89 @@ namespace AgOpenGPS
                 if (c is TabControl tc) tc.SelectedIndexChanged += (s, e) => { if (tc.SelectedTab != null) Pas(tc.SelectedTab); };
         }
 
+        // every window that opens, also the Johan pages and dialogs that are not coupled by hand: fit the
+        // texts once it is visible and write what still does not fit to Logs\Johan-tekst.txt, straight away.
+        // Then walking through the screens is enough to get the full list (11-12: clicking through with
+        // UI Automation and screenshots took half an hour).
+        private static readonly System.Collections.Generic.HashSet<Form> gezien = new System.Collections.Generic.HashSet<Form>();
+        private static readonly System.Collections.Generic.HashSet<string> gemeld = new System.Collections.Generic.HashSet<string>();
+        private static Timer wacht;
+
+        public static void Overal()
+        {
+            if (wacht != null || !Properties.Settings.Default.setDisplay_isDriverMode) return;
+            wacht = new Timer { Interval = 400 };
+            wacht.Tick += (s, e) =>
+            {
+                try
+                {
+                    gezien.RemoveWhere(f => f.IsDisposed);
+                    foreach (Form f in Application.OpenForms)
+                    {
+                        if (!f.Visible || f.Opacity < 1 || gezien.Contains(f)) continue;
+                        gezien.Add(f);
+                        Pas(f);
+                        Controleer(f);
+                        foreach (Control c in Alle(f))
+                            if (c is TabControl tc) tc.SelectedIndexChanged += (s2, e2) => { if (tc.SelectedTab != null) { Pas(tc.SelectedTab); Controleer(tc.SelectedTab); } };
+                    }
+                }
+                catch (Exception ex) { Log.EventWriter("Johan pas tekst overal: " + ex.Message); }
+            };
+            wacht.Start();
+        }
+
+        // what still does not fit after fitting: text wider or higher than its box, or a box that lies
+        // outside the visible part of its parent (and the parent does not scroll)
+        public static void Controleer(Control root)
+        {
+            try
+            {
+                Form vorm = root as Form ?? root.FindForm();
+                string venster = vorm == null ? "?" : (string.IsNullOrEmpty(vorm.Name) ? vorm.GetType().Name : vorm.Name);
+                var regels = new System.Text.StringBuilder();
+                foreach (Control c in Alle(root))
+                {
+                    if (!c.Visible || c.Width <= 0 || c.Height <= 0 || !Zichtbaar(c)) continue;
+                    string reden = null;
+                    if ((c is Label || c is ButtonBase) && !string.IsNullOrEmpty(c.Text))
+                    {
+                        int ruimte = Beschikbaar(c);
+                        int breed = Breedte(c, c.Font, ruimte);
+                        if (ruimte > 0 && breed > ruimte + 2) reden = "te breed " + breed + " > " + ruimte;
+                        else if (!c.AutoSize && Hoogte(c, c.Font, Math.Max(1, ruimte)) > c.ClientSize.Height + 4) reden = "te hoog " + Hoogte(c, c.Font, Math.Max(1, ruimte)) + " > " + c.ClientSize.Height;
+                    }
+                    var p = c.Parent;
+                    if (reden == null && p != null && !(p is ScrollableControl sc && sc.AutoScroll) && !(p is TabPage tp && tp.AutoScroll))
+                    {
+                        if (c.Right > p.ClientSize.Width + 2 || c.Bottom > p.ClientSize.Height + 2 || c.Left < -2 || c.Top < -2)
+                            reden = "buiten kader " + c.Bounds + " in " + p.ClientSize;
+                    }
+                    if (reden == null) continue;
+                    string sleutel = venster + "|" + c.Name + "|" + c.Text + "|" + reden.Split(' ')[0];
+                    if (!gemeld.Add(sleutel)) continue;
+                    regels.AppendLine(DateTime.Now.ToString("HH:mm:ss") + "\t" + venster + "\t" + (string.IsNullOrEmpty(c.Name) ? c.GetType().Name : c.Name)
+                        + "\t\"" + c.Text.Replace("\r", " ").Replace("\n", " ") + "\"\t" + reden + "\t" + c.Font.Size.ToString("0.0") + " pt");
+                }
+                if (regels.Length == 0) return;
+                string map = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "AgOpenGPS", "Logs");
+                System.IO.Directory.CreateDirectory(map);
+                System.IO.File.AppendAllText(System.IO.Path.Combine(map, "Johan-tekst.txt"), regels.ToString());
+            }
+            catch (Exception ex) { Log.EventWriter("Johan controleer tekst: " + ex.Message); }
+        }
+
+        // only what is on the page that is shown: not the hidden tab pages
+        private static bool Zichtbaar(Control c)
+        {
+            for (var p = c.Parent; p != null; p = p.Parent)
+            {
+                if (!p.Visible) return false;
+                if (p is TabPage tp && tp.Parent is TabControl tc && tc.SelectedTab != tp) return false;
+            }
+            return true;
+        }
+
         public static void Pas(Control root)
         {
             try
