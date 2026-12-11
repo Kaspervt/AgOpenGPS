@@ -1136,9 +1136,12 @@ namespace AgOpenGPS
 
             #endregion
 
+            double johanBack = 0, johanKaart = 0;
             if (isJobStarted)
             {
+                long jb = johanKlok.ElapsedTicks;
                 oglBack.Refresh();
+                johanBack = (johanKlok.ElapsedTicks - jb) * 1000.0 / System.Diagnostics.Stopwatch.Frequency;
 
                 p_239.pgn[p_239.geoStop] = mc.isOutOfBounds ? (byte)1 : (byte)0;
 
@@ -1147,9 +1150,16 @@ namespace AgOpenGPS
                 SendPgnToLoop(p_229.pgn);
             }
 
-            //update main window
-            oglMain.MakeCurrent();
-            oglMain.Refresh();
+            //update main window (Johan: less often while a full-screen page covers it)
+            bool johanTeken = JohanKaartNu();
+            if (johanTeken)
+            {
+                long jk = johanKlok.ElapsedTicks;
+                oglMain.MakeCurrent();
+                oglMain.Refresh();
+                johanKaart = (johanKlok.ElapsedTicks - jk) * 1000.0 / System.Diagnostics.Stopwatch.Frequency;
+            }
+            JohanMeetFix(johanBack, johanKaart, johanTeken);
 
             //stop the timer and calc how long it took to do calcs and draw
             frameTimeRough = (double)(swFrame.ElapsedTicks * 1000) / (double)System.Diagnostics.Stopwatch.Frequency;

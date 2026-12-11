@@ -41,7 +41,9 @@ namespace AgOpenGPS
         [DllImport("user32.dll")] private static extern bool CloseGestureInfoHandle(IntPtr hGestureInfo);
 
         // Wacht: finger movement not yet applied; Gepland: an apply is already queued
-        private sealed class Staat { public int LaatsteY, Wacht; public bool Gepland; public Timer Klok; }
+        private sealed class Staat { public int LaatsteY, Wacht; public bool Gepland; public Timer Klok; public int Stappen; public double Ms, MaxMs; }
+        private const uint GF_END = 0x4;
+        private static readonly System.Diagnostics.Stopwatch meet = System.Diagnostics.Stopwatch.StartNew();
 
         private static readonly Dictionary<ScrollableControl, Staat> panelen = new Dictionary<ScrollableControl, Staat>();
         private static Filter filter;
@@ -118,6 +120,7 @@ namespace AgOpenGPS
                 }
             }
             st.LaatsteY = gi.y;
+            if ((gi.dwFlags & GF_END) != 0) Meld(panel, st);
             CloseGestureInfoHandle(m.LParam);
             m.Result = IntPtr.Zero;
             return true;
@@ -130,9 +133,24 @@ namespace AgOpenGPS
             st.Wacht = 0;
             if (dy == 0 || panel.IsDisposed) return;
             // AutoScrollPosition reads negative and is set positive; the setter clamps to the content
+            long t0 = meet.ElapsedTicks;
             int nu = -panel.AutoScrollPosition.Y;
             panel.AutoScrollPosition = new Point(-panel.AutoScrollPosition.X, Math.Max(0, nu - dy));
             panel.Update();
+            double ms = (meet.ElapsedTicks - t0) * 1000.0 / System.Diagnostics.Stopwatch.Frequency;
+            st.Stappen++;
+            st.Ms += ms;
+            if (ms > st.MaxMs) st.MaxMs = ms;
+        }
+
+        // one log line per finger stroke: how long a scroll step took to draw (measured on the tablet)
+        private static void Meld(Control panel, Staat st)
+        {
+            if (st.Stappen == 0) return;
+            AgLibrary.Logging.Log.EventWriter(string.Format(System.Globalization.CultureInfo.InvariantCulture,
+                "Johan vegen {0}: {1} stappen, gem {2:0.0} ms, max {3:0.0} ms",
+                panel.FindForm()?.Name ?? panel.Name, st.Stappen, st.Ms / st.Stappen, st.MaxMs));
+            st.Stappen = 0; st.Ms = st.MaxMs = 0;
         }
 
         private sealed class Filter : IMessageFilter
