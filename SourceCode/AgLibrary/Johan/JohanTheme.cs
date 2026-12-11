@@ -348,6 +348,21 @@ namespace AgLibrary.Johan
             string type = c.GetType().Name;
             if (type.Contains("GLControl")) return;
 
+            // one typeface like the Johan screens: the upstream windows mix Tahoma and MS Sans Serif.
+            // Same size and style, so the layout stays; containers keep theirs (a font change there rescales).
+            if (!(c is ContainerControl) && c.Font != null && c.Font.FontFamily.Name != "Segoe UI"
+                && (c.Font.FontFamily.Name == "Tahoma" || c.Font.FontFamily.Name.StartsWith("Microsoft Sans")))
+            {
+                try { c.Font = new Font("Segoe UI", c.Font.Size, c.Font.Style, c.Font.Unit); } catch { }
+            }
+
+            // group boxes as the flat cards of the Johan screens: no thin white frame, title in bold
+            if (c is GroupBox gb && !IsLight && kaartGezet.Add(gb))
+            {
+                gb.Paint += KaartTekenen;
+                gb.Invalidate();
+            }
+
             if (c is Form form)
             {
                 form.BackColor = Bg;
@@ -393,7 +408,14 @@ namespace AgLibrary.Johan
             {
                 if (IsNeutral(c.BackColor)) c.BackColor = Panel;
                 if (IsNeutral(c.ForeColor)) c.ForeColor = Text;
-                if (c is TextBoxBase tb) tb.BorderStyle = BorderStyle.FixedSingle;
+                // flat filled fields like the Johan screens instead of a thin white frame (the 2000s look)
+                if (!IsLight && (c is TextBox || c is NumericUpDown))
+                {
+                    if (IsNeutral(c.BackColor) || c.BackColor == Panel) c.BackColor = PanelLight;
+                    if (c is TextBox t1) t1.BorderStyle = BorderStyle.None;
+                    else ((NumericUpDown)c).BorderStyle = BorderStyle.None;
+                }
+                else if (c is TextBoxBase tb) tb.BorderStyle = BorderStyle.FixedSingle;
                 if (c is DataGridView g)
                 {
                     g.BackgroundColor = Bg;
@@ -421,8 +443,32 @@ namespace AgLibrary.Johan
             else
             {
                 // panels, group boxes, tab pages, split containers, user controls
-                if (IsNeutral(c.BackColor)) c.BackColor = (c is TabPage) ? Panel : Bg;
+                // a group box is a card: its own colour is the card, so transparent labels inside match
+                if (IsNeutral(c.BackColor)) c.BackColor = (c is TabPage || (c is GroupBox && !IsLight)) ? Panel : Bg;
                 if (IsNeutral(c.ForeColor)) c.ForeColor = Text;
+            }
+        }
+
+        private static readonly HashSet<GroupBox> kaartGezet = new HashSet<GroupBox>();
+
+        private static void KaartTekenen(object s, PaintEventArgs e)
+        {
+            var gb = (GroupBox)s;
+            var g = e.Graphics;
+            Color ouder = gb.Parent?.BackColor ?? Bg;
+            if (ouder.A == 0) ouder = Bg;
+            using (var f = new SolidBrush(ouder)) g.FillRectangle(f, gb.ClientRectangle);
+            int kop = string.IsNullOrEmpty(gb.Text) ? 0 : gb.Font.Height / 2;
+            var vlak = new Rectangle(0, kop, gb.Width, gb.Height - kop);
+            using (var f = new SolidBrush(Panel)) g.FillRectangle(f, vlak);
+            if (!string.IsNullOrEmpty(gb.Text))
+            {
+                using (var titel = new Font("Segoe UI", gb.Font.Size, FontStyle.Bold, gb.Font.Unit))
+                {
+                    var maat = TextRenderer.MeasureText(gb.Text, titel);
+                    using (var f = new SolidBrush(Panel)) g.FillRectangle(f, new Rectangle(0, 0, maat.Width + 12, maat.Height));
+                    TextRenderer.DrawText(g, gb.Text, titel, new Point(6, 0), Muted, TextFormatFlags.NoPadding);
+                }
             }
         }
 
