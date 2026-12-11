@@ -1708,13 +1708,17 @@ namespace AgOpenGPS
         }
         // Johan fork: the simulator switch from Beheer (the main menu is hidden in kiosk mode).
         // Same rules as the menu item; returns why it cannot, or null when switched.
-        public string JohanSimulator(bool aan)
+        public async System.Threading.Tasks.Task<string> JohanSimulator(bool aan)
         {
             if (aan && isSimDisabledLocked) return "De simulator gaat pas weer aan na een herstart van GPS.";
-            if (isJobStarted) return "Sluit eerst het perceel.";
             if (aan && sentenceCounter < 299) return "Er komt een echte GPS binnen, de simulator kan niet aan.";
+            // the switch needs a closed field: save and close it, switch, open the same field again
+            // (the tablet test pressed the button with a field open and only saw a message flash by, 11-12)
+            string perceel = isJobStarted ? System.IO.Path.Combine(RegistrySettings.fieldsDirectory, currentFieldDirectory, "Field.txt") : null;
+            if (perceel != null) await FileSaveEverythingBeforeClosingField();
             simulatorOnToolStripMenuItem.Checked = aan;
             simulatorOnToolStripMenuItem_Click(simulatorOnToolStripMenuItem, EventArgs.Empty);
+            if (perceel != null && System.IO.File.Exists(perceel)) await FileOpenField(perceel);
             return timerSim.Enabled == aan ? null : "Lukt niet.";
         }
         private void colorsToolStripMenuItem_Click(object sender, EventArgs e)

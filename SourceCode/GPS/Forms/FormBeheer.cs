@@ -135,12 +135,14 @@ namespace AgOpenGPS
             // (the "original layout" button is gone on Kasper's request, 8-11; the long press on the menu still works)
             Knop(c3, new Rectangle(Kol(1), by + bh + S(12), bw, bh), "KML, ISO-XML", "file-import_licht_64", () => { Close(); mf.BeginInvoke(new Action(() => mf.JohanImportMenu())); });
             // the main menu (with the simulator switch) is hidden in kiosk mode; needed to measure with fixes indoors
-            Knop(c3, new Rectangle(Kol(2), by + bh + S(12), bw, bh), mf.timerSim.Enabled ? "Simulator uit" : "Simulator aan", "player-play_licht_64", () =>
+            Knop(c3, new Rectangle(Kol(2), by + bh + S(12), bw, bh), mf.timerSim.Enabled ? "Simulator uit" : "Simulator aan", "player-play_licht_64", async () =>
             {
-                string fout = mf.JohanSimulator(!mf.timerSim.Enabled);
-                if (fout != null) { mf.TimedMessageBox(3000, "Simulator", fout); return; }
                 Close();
+                string fout = await mf.JohanSimulator(!mf.timerSim.Enabled);
+                if (fout != null) mf.TimedMessageBox(4000, "Simulator", fout);
             });
+            // three narrow columns: text only, the icons pushed the words off ("Configura…", tablet 11-12)
+            foreach (Control k in c3.Controls) if (k is Button kb && kb.Width == bw) { kb.Image = null; kb.Padding = Padding.Empty; kb.TextAlign = ContentAlignment.MiddleCenter; }
 
             // Status
             var c4 = Card(new Rectangle(x + cardW + gap, gridTop + cardH + gap, cardW, cardH), "Status");
