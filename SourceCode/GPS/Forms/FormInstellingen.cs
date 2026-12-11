@@ -77,6 +77,9 @@ namespace AgOpenGPS
             KeyPreview = true;
             Bounds = Screen.FromControl(mf).Bounds;
             KeyDown += (s, e) => { if (e.KeyCode == Keys.Escape) Close(); };
+            // connection changes not yet applied with "Nu verbinden" are applied on leaving the page,
+            // otherwise AgIO would write its old values over them when it closes
+            FormClosed += (s, e) => { if (verbindingGewijzigd) VerbindingToepassen(); };
             BuildLayout();
         }
 
@@ -110,11 +113,13 @@ namespace AgOpenGPS
             Geavanceerd = false;
             ZetSlot();
 
-            chips = new FlowLayoutPanel { Bounds = new Rectangle(x, S(112), Width - 2 * x, S(52)), BackColor = JohanTheme.Bg, WrapContents = false, AutoScroll = false };
+            // chips wrap onto a second line when they do not fit (advanced view, 150 % screens)
+            chips = new FlowLayoutPanel { Bounds = new Rectangle(x, S(112), Width - 2 * x, S(52)), BackColor = JohanTheme.Bg, WrapContents = true, AutoScroll = false };
             Controls.Add(chips);
 
             body = new Panel { Bounds = new Rectangle(x, S(176), Width - 2 * x, Height - S(176) - S(100)), AutoScroll = true, BackColor = JohanTheme.Bg };
             Controls.Add(body);
+            JohanVingerScroll.Koppel(body);
 
             BouwHoofdstukken();
             Stapel();
@@ -151,7 +156,7 @@ namespace AgOpenGPS
                 {
                     Text = (string)k.Controls[0].Text,
                     Size = new Size(TextRenderer.MeasureText((string)k.Controls[0].Text, JohanTheme.Font(12F, FontStyle.Bold)).Width + S(32), S(42)),
-                    Margin = new Padding(0, 0, S(8), 0),
+                    Margin = new Padding(0, 0, S(8), S(8)),
                     BackColor = JohanTheme.Panel,
                     ForeColor = JohanTheme.Text,
                     FlatStyle = FlatStyle.Flat,
@@ -162,6 +167,17 @@ namespace AgOpenGPS
                 chip.Click += (s, e) => { body.AutoScrollPosition = new Point(0, kaart.Top - body.AutoScrollPosition.Y - S(0)); };
                 chips.Controls.Add(chip);
             }
+            SchikKop();
+            JohanVingerScroll.Glad(body);
+        }
+
+        // As many chip lines as needed; the scrolling body starts right under them
+        private void SchikKop()
+        {
+            int hoogte = Math.Max(S(50), chips.GetPreferredSize(new Size(chips.Width, 0)).Height);
+            chips.Height = hoogte;
+            int top = chips.Bottom + S(6);
+            body.SetBounds(body.Left, top, body.Width, Height - top - S(100));
         }
 
         // ---- card and rows -------------------------------------------------------------------

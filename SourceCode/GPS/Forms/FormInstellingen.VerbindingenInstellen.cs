@@ -14,17 +14,35 @@ namespace AgOpenGPS
     public partial class FormInstellingen
     {
         private bool verbindingGewijzigd;
+        // AgIO keeps its own copy of the settings and writes it back to the profile when it closes.
+        // What was changed here is kept apart and written again once AgIO has stopped (11-12: the
+        // NTRIP password typed here was lost on "Nu verbinden").
+        private readonly Dictionary<string, string> verbindingNogSchrijven = new Dictionary<string, string>();
+        private string verbindingProfiel;
+
+        private void VerbindingToepassen()
+        {
+            if (string.IsNullOrEmpty(verbindingProfiel)) return;
+            JohanAgIO.Stop();
+            if (verbindingNogSchrijven.Count > 0) JohanAgIO.Schrijf(verbindingProfiel, new Dictionary<string, string>(verbindingNogSchrijven));
+            verbindingNogSchrijven.Clear();
+            JohanAgIO.KoppelAanTrekker(verbindingProfiel, herstart: true);
+            verbindingGewijzigd = false;
+        }
 
         private void HoofdstukVerbindingenInstellen()
         {
             var k = Hoofdstuk("Verbindingen instellen", "GPS-poort, stuurprint en basisstation. Horen bij de trekker.", true);
 
             string profiel = string.IsNullOrEmpty(RegistrySettings.vehicleProfileName) ? JohanAgIO.ActiefProfiel : RegistrySettings.vehicleProfileName;
+            verbindingProfiel = profiel;
             JohanAgIO.ZorgProfiel(profiel);
             var d = JohanAgIO.Lees(profiel);
+            foreach (var w in verbindingNogSchrijven) d[w.Key] = w.Value;
             Action<string, string> zet = (naam, waarde) =>
             {
                 d[naam] = waarde;
+                verbindingNogSchrijven[naam] = waarde;
                 JohanAgIO.Schrijf(profiel, new Dictionary<string, string> { { naam, waarde } });
                 verbindingGewijzigd = true;
             };
@@ -98,8 +116,7 @@ namespace AgOpenGPS
             var vak = Rij(k, "Opnieuw verbinden", "AgIO start opnieuw met deze instellingen");
             var knop = Knop(vak, 0, S(200), "Nu verbinden", () =>
             {
-                JohanAgIO.KoppelAanTrekker(profiel, herstart: true);
-                verbindingGewijzigd = false;
+                VerbindingToepassen();
                 mf.TimedMessageBox(2500, "Verbindingen", "AgIO is opnieuw gestart");
             });
             verversers.Add(() =>
