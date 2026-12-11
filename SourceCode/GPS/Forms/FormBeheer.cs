@@ -107,19 +107,19 @@ namespace AgOpenGPS
 
             // Op afstand
             var c2 = Card(new Rectangle(x + cardW + gap, gridTop, cardW, cardH), "Op afstand");
-            Row(c2, S(70), "Tailscale aan (Kasper mag meekijken)", false, "Nog niet ingericht op deze tablet");
-            Row(c2, S(140), "Percelen synchroniseren met Lijnbeheer", false, "Nog niet ingericht; nu via ISO-XML-bestand");
+            Row(c2, S(64), "Tailscale aan (Kasper mag meekijken)", false, "Nog niet ingericht op deze tablet");
+            Row(c2, S(116), "Percelen synchroniseren met Lijnbeheer", false, "Nog niet ingericht; nu via ISO-XML-bestand");
 
             // Simulator (only on a laptop without GPS): drive, stop, steer, so the field flow can be tried indoors
             if (mf.timerSim.Enabled)
             {
-                c2.Controls.Add(new Label { Text = "Simulator (geen GPS aangesloten)", Font = JohanTheme.Font(12F, FontStyle.Bold), ForeColor = JohanTheme.Text, AutoSize = true, Location = new Point(S(24), S(200)) });
-                int sw = (cardW - S(48) - 3 * S(10)) / 4, sy = S(232);
-                Knop(c2, new Rectangle(S(24), sy, sw, S(52)), "Rijden", "player-play_licht_64", () => { mf.sim.stepDistance = 0.15; });
-                Knop(c2, new Rectangle(S(24) + sw + S(10), sy, sw, S(52)), "Stop", "player-stop_licht_64", () => { mf.sim.stepDistance = 0; });
-                Knop(c2, new Rectangle(S(24) + 2 * (sw + S(10)), sy, sw, S(52)), "Links", "arrow-left_licht_64", () => { mf.sim.steerAngleScrollBar = Math.Max(-30, mf.sim.steerAngleScrollBar - 8); });
-                Knop(c2, new Rectangle(S(24) + 3 * (sw + S(10)), sy, sw, S(52)), "Rechts", "arrow-right_licht_64", () => { mf.sim.steerAngleScrollBar = Math.Min(30, mf.sim.steerAngleScrollBar + 8); });
-                Knop(c2, new Rectangle(S(24), sy + S(60), cardW - S(48), S(40)), "Rechtuit", "arrow-bar-to-right_licht_64", () => { mf.sim.steerAngleScrollBar = 0; });
+                c2.Controls.Add(new Label { Text = "Simulator (geen GPS aangesloten)", Font = JohanTheme.Font(12F, FontStyle.Bold), ForeColor = JohanTheme.Text, AutoSize = true, Location = new Point(S(24), S(166)) });
+                // five buttons, text only, so the block fits the card at 150 % (tablet 11-12: Rechtuit fell off)
+                Knop(c2, new Rectangle(S(24), sy, sw, sh), "Rijden", "player-play_licht_64", () => { mf.sim.stepDistance = 0.15; });
+                Knop(c2, new Rectangle(S(24) + sw + S(10), sy, sw, sh), "Stop", "player-stop_licht_64", () => { mf.sim.stepDistance = 0; });
+                Knop(c2, new Rectangle(S(24) + 2 * (sw + S(10)), sy, sw, sh), "Links", "arrow-left_licht_64", () => { mf.sim.steerAngleScrollBar = Math.Max(-30, mf.sim.steerAngleScrollBar - 8); });
+                Knop(c2, new Rectangle(S(24) + 3 * (sw + S(10)), sy, sw, sh), "Rechts", "arrow-right_licht_64", () => { mf.sim.steerAngleScrollBar = Math.Min(30, mf.sim.steerAngleScrollBar + 8); });
+                Knop(c2, new Rectangle(S(24) + 4 * (sw + S(10)), sy, sw, sh), "Rechtuit", "arrow-bar-to-right_licht_64", () => { mf.sim.steerAngleScrollBar = 0; });
             }
 
             // Rechtstreeks naar AgOpenGPS
@@ -146,7 +146,7 @@ namespace AgOpenGPS
 
             // Status
             var c4 = Card(new Rectangle(x + cardW + gap, gridTop + cardH + gap, cardW, cardH), "Status");
-            lblStatus = new Label { Font = JohanTheme.Font(12F), ForeColor = JohanTheme.Text, AutoSize = false, Bounds = new Rectangle(S(24), S(64), cardW - S(48), cardH - S(80)) };
+            lblStatus = new Label { Font = JohanTheme.Font(12F), ForeColor = JohanTheme.Text, AutoSize = false, Bounds = new Rectangle(S(24), S(58), cardW - S(48), cardH - S(70)) };
             c4.Controls.Add(lblStatus);
 
             var terug = new JohanRoundButton
@@ -207,10 +207,10 @@ namespace AgOpenGPS
                 statusValues = new Label[rows.Length];
                 for (int i = 0; i < rows.Length; i++)
                 {
-                    card.Controls.Add(new Label { Text = rows[i][0], Font = JohanTheme.Font(11.5F), ForeColor = JohanTheme.Muted, AutoSize = false, Bounds = new Rectangle(lblStatus.Left, y, S(130), S(30)) });
-                    statusValues[i] = new Label { Font = JohanTheme.Font(11.5F), ForeColor = JohanTheme.Text, AutoSize = false, Bounds = new Rectangle(lblStatus.Left + S(136), y, lblStatus.Width - S(136), S(30)), AutoEllipsis = true };
+                    card.Controls.Add(new Label { Text = rows[i][0], Font = JohanTheme.Font(11F), ForeColor = JohanTheme.Muted, AutoSize = false, Bounds = new Rectangle(lblStatus.Left, y, S(130), S(26)) });
+                    statusValues[i] = new Label { Font = JohanTheme.Font(11F), ForeColor = JohanTheme.Text, AutoSize = false, Bounds = new Rectangle(lblStatus.Left + S(136), y, lblStatus.Width - S(136), S(26)), AutoEllipsis = true };
                     card.Controls.Add(statusValues[i]);
-                    y += S(34);
+                    y += S(26);   // seven rows fit the card at 150 % (tablet 11-12)
                 }
                 lblStatus.Visible = false;
             }

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Drawing;
 using System.Windows.Forms;
 using AgLibrary.Logging;
@@ -152,7 +152,7 @@ namespace AgOpenGPS
             int beschikbaar = Beschikbaar(c);
             if (beschikbaar <= 0) return;
             Font origineel = c.Font;
-            float min = origineel.Size * 0.7f;
+            float min = origineel.Size * 0.65f;
             Font f = origineel;
             while (Breedte(c, f, beschikbaar) > beschikbaar || (!c.AutoSize && Hoogte(c, f, beschikbaar) > c.ClientSize.Height + 2))
             {

@@ -216,9 +216,112 @@ namespace AgLibrary.Johan
             return max - min <= 48;
         }
 
+        // ---- colour translation for the original AgOpenGPS windows (tablet 11-12) ------------------
+        // Upstream marks "on" with pale LightGreen/PaleGreen/MediumAquamarine, the open menu with
+        // light-blue caption colours and sets these again at runtime (Configuration menu, toggles).
+        // A pale colour on the dark theme gives white text on mint and light-blue blocks. Every
+        // pale colour becomes the theme colour of the same family, also when code sets it later.
+
+        private static double Lum(Color c) => (0.299 * c.R + 0.587 * c.G + 0.114 * c.B) / 255.0;
+
+        // family of a coloured value: g green, r red/pink, b blue/cyan/teal, a amber/yellow/orange, n neutral
+        private static char Familie(Color c)
+        {
+            if (IsNeutral(c)) return 'n';
+            float h = c.GetHue();
+            if (h < 20 || h >= 330) return 'r';
+            if (h < 65) return 'a';
+            if (h < 165) return 'g';
+            return 'b';
+        }
+
+        // background: pale or loud colours become the calm theme colour; dark ones stay
+        public static Color Achter(Color c, bool knop)
+        {
+            if (c.A == 0) return c;
+            if (IsNeutral(c)) return Lum(c) > 0.35 ? (knop ? Panel : Bg) : c;
+            // only pale colours: loud ones (LimeGreen, Tomato, Yellow) are compared in code as a state
+            // (AgIO FormUDP, FormSteerWiz, the sim panel) and must stay exactly what was set
+            if (Lum(c) < 0.6 || c.ToArgb() == Color.Yellow.ToArgb()) return c;
+            switch (Familie(c))
+            {
+                case 'g': return Green;
+                case 'r': return Red;
+                case 'a': return Amber;
+                default: return Blue;
+            }
+        }
+
+        // text: too dark to read on the dark theme becomes a light variant of its family
+        public static Color Voor(Color c)
+        {
+            if (c.A == 0 || IsLight) return c;
+            if (IsNeutral(c)) return Lum(c) < 0.6 ? Text : c;
+            if (Lum(c) >= 0.5) return c;
+            switch (Familie(c))
+            {
+                case 'g': return Color.FromArgb(134, 239, 172);
+                case 'r': return Color.FromArgb(248, 113, 113);
+                case 'a': return Color.FromArgb(252, 211, 77);
+                default: return Color.FromArgb(147, 197, 253);
+            }
+        }
+
+        [ThreadStatic] private static bool bezig;
+        private static readonly HashSet<Control> kleurWacht = new HashSet<Control>();
+
+        private static void Vertaal(Control c)
+        {
+            if (IsLight || c is Form) return;
+            bool knop = c is ButtonBase;
+            bezig = true;
+            try
+            {
+                var a = Achter(c.BackColor, knop);
+                if (a != c.BackColor) c.BackColor = a;
+                var v = Voor(c.ForeColor);
+                if (v != c.ForeColor) c.ForeColor = v;
+                if (c is ButtonBase bb && bb.FlatStyle == FlatStyle.Flat)
+                {
+                    var ch = bb.FlatAppearance.CheckedBackColor;
+                    if (ch.A != 0) { var n = Achter(ch, true); if (n != ch) bb.FlatAppearance.CheckedBackColor = n; }
+                }
+            }
+            finally { bezig = false; }
+            if (kleurWacht.Add(c))
+            {
+                c.BackColorChanged += (s, e) => { if (!bezig) Vertaal((Control)s); };
+                c.ForeColorChanged += (s, e) => { if (!bezig) Vertaal((Control)s); };
+                c.Disposed += (s, e) => kleurWacht.Remove((Control)s);
+            }
+        }
+
         public static void Apply(Control c)
         {
             if (c == null || c.IsDisposed) return;
+            try { ApplyEen(c); } finally { if (!(c.GetType().Name.Contains("GLControl"))) try { Vertaal(c); } catch { } }
+            if (c.GetType().Name.Contains("GLControl")) return;
+
+            // one stubborn control must not leave the rest of the window unthemed
+            foreach (Control child in c.Controls)
+            {
+                try { Apply(child); }
+                catch (Exception ex) { Log.EventWriter("Johan theme: " + child.GetType().Name + " " + child.Name + ": " + ex.Message); }
+            }
+
+            // controls added later (dynamic buttons, lists) get themed too
+            if (c.HasChildren || c is Form || c is Panel || c is TabPage || c is GroupBox)
+            {
+                if (watched.Add(c))
+                {
+                    c.ControlAdded += (s, e) => { try { Apply(e.Control); } catch { } };
+                    c.Disposed += (s, e) => watched.Remove((Control)s);
+                }
+            }
+        }
+
+        private static void ApplyEen(Control c)
+        {
 
             // the OpenGL views draw themselves
             string type = c.GetType().Name;
@@ -299,23 +402,6 @@ namespace AgLibrary.Johan
                 // panels, group boxes, tab pages, split containers, user controls
                 if (IsNeutral(c.BackColor)) c.BackColor = (c is TabPage) ? Panel : Bg;
                 if (IsNeutral(c.ForeColor)) c.ForeColor = Text;
-            }
-
-            // one stubborn control must not leave the rest of the window unthemed
-            foreach (Control child in c.Controls)
-            {
-                try { Apply(child); }
-                catch (Exception ex) { Log.EventWriter("Johan theme: " + child.GetType().Name + " " + child.Name + ": " + ex.Message); }
-            }
-
-            // controls added later (dynamic buttons, lists) get themed too
-            if (c.HasChildren || c is Form || c is Panel || c is TabPage || c is GroupBox)
-            {
-                if (watched.Add(c))
-                {
-                    c.ControlAdded += (s, e) => { try { Apply(e.Control); } catch { } };
-                    c.Disposed += (s, e) => watched.Remove((Control)s);
-                }
             }
         }
 
