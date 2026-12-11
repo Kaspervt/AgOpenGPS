@@ -129,6 +129,7 @@ namespace AgOpenGPS
             int telControls(Control c) { int n = 1; foreach (Control k in c.Controls) n += telControls(k); return n; }
             Log.EventWriter("Johan instellingen: hoofdstukken " + bouwMs + " ms, stapelen " + (bouwKlok.ElapsedMilliseconds - bouwMs) + " ms, " + telControls(body) + " onderdelen");
             Shown += (s, e) => Log.EventWriter("Johan instellingen: op het scherm na " + bouwKlok.ElapsedMilliseconds + " ms");
+            JohanInEenKeer.Koppel(this);
 
             var terug = new JohanRoundButton
             {

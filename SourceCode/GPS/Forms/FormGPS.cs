@@ -430,6 +430,8 @@ namespace AgOpenGPS
 
         private void FormGPS_Load(object sender, EventArgs e)
         {
+            // Johan fork: show the main screen in one go instead of piece by piece (tablet 11-12)
+            if (Properties.Settings.Default.setDisplay_isDriverMode) JohanInEenKeer.Koppel(this);
             Log.EventWriter("Program Started: "
                 + DateTime.Now.ToString("f", CultureInfo.InvariantCulture));
             Log.EventWriter("AOG Version: " + Application.ProductVersion.ToString(CultureInfo.InvariantCulture));
