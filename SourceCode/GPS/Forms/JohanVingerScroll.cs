@@ -129,10 +129,7 @@ namespace AgOpenGPS
             st.Klok.Start();
         }
 
-        private const int WM_SETREDRAW = 0x000B, WM_MOUSEWHEEL = 0x020A;
-        private const uint RDW_INVALIDATE = 0x1, RDW_ERASE = 0x4, RDW_ALLCHILDREN = 0x80, RDW_UPDATENOW = 0x100, RDW_FRAME = 0x400;
-        [DllImport("user32.dll")] private static extern IntPtr SendMessage(IntPtr hWnd, int msg, IntPtr wParam, IntPtr lParam);
-        [DllImport("user32.dll")] private static extern bool RedrawWindow(IntPtr hWnd, IntPtr rect, IntPtr rgn, uint flags);
+        private const int WM_MOUSEWHEEL = 0x020A;
 
         private static void Pas(ScrollableControl panel, Staat st)
         {
@@ -141,21 +138,14 @@ namespace AgOpenGPS
             st.Wacht = 0;
             if (dy == 0 || panel.IsDisposed || !panel.IsHandleCreated) return;
             long t0 = meet.ElapsedTicks;
-            // Move with drawing off and draw the page once afterwards. Otherwise Windows shifts the
-            // old pixels and every row and button repaints on its own: the page moved in pieces and
-            // left coloured edges of buttons behind (seen on the tablet, 11-12).
-            SendMessage(panel.Handle, WM_SETREDRAW, IntPtr.Zero, IntPtr.Zero);
-            try
-            {
-                // AutoScrollPosition reads negative and is set positive; the setter clamps to the content
-                int nu = -panel.AutoScrollPosition.Y;
-                panel.AutoScrollPosition = new Point(-panel.AutoScrollPosition.X, Math.Max(0, nu - dy));
-            }
-            finally
-            {
-                SendMessage(panel.Handle, WM_SETREDRAW, (IntPtr)1, IntPtr.Zero);
-            }
-            RedrawWindow(panel.Handle, IntPtr.Zero, IntPtr.Zero, RDW_INVALIDATE | RDW_ERASE | RDW_FRAME | RDW_ALLCHILDREN | RDW_UPDATENOW);
+            // Windows shifts the drawn page and only the strip that comes into view is painted: cheap
+            // (about 1.5 ms on the tablet). Redrawing the whole page each step cost 70 to 100 ms there
+            // (c572ec4b), so that is not done. The coloured edges seen after scrolling came from the
+            // button corners, see JohanRoundButton.HoekKleur.
+            // AutoScrollPosition reads negative and is set positive; the setter clamps to the content
+            int nu = -panel.AutoScrollPosition.Y;
+            panel.AutoScrollPosition = new Point(-panel.AutoScrollPosition.X, Math.Max(0, nu - dy));
+            panel.Update();
             double ms = (meet.ElapsedTicks - t0) * 1000.0 / System.Diagnostics.Stopwatch.Frequency;
             st.Stappen++;
             st.Ms += ms;

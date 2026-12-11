@@ -45,7 +45,7 @@ namespace AgOpenGPS
         {
             var g = e.Graphics;
             // the parent's colour behind the corners
-            using (var back = new SolidBrush(Corner ?? Parent?.BackColor ?? JohanTheme.Bar)) g.FillRectangle(back, ClientRectangle);
+            using (var back = new SolidBrush(Corner ?? JohanRoundButton.HoekKleur(Parent))) g.FillRectangle(back, ClientRectangle);
             g.SmoothingMode = SmoothingMode.AntiAlias;
 
             Color fill = BackColor;
@@ -85,6 +85,16 @@ namespace AgOpenGPS
             }
         }
 
+        // The first solid colour up the parent chain. A transparent parent (a row inside a card) gave a
+        // transparent brush that painted nothing, so the corners kept whatever the shared paint buffer
+        // last held: green, red or blue edges of other buttons after scrolling (tablet, 11-12).
+        internal static Color HoekKleur(Control c)
+        {
+            for (; c != null; c = c.Parent)
+                if (c.BackColor.A == 255) return c.BackColor;
+            return JohanTheme.Bar;
+        }
+
         // green/red/blue buttons keep their colour under the finger
         private static bool IsSignal(Color c) => !JohanTheme.IsNeutral(c);
     }
@@ -107,7 +117,7 @@ namespace AgOpenGPS
         protected override void OnPaint(PaintEventArgs e)
         {
             var g = e.Graphics;
-            using (var back = new SolidBrush(Corner ?? Parent?.BackColor ?? JohanTheme.Bar)) g.FillRectangle(back, ClientRectangle);
+            using (var back = new SolidBrush(Corner ?? JohanRoundButton.HoekKleur(Parent))) g.FillRectangle(back, ClientRectangle);
             g.SmoothingMode = SmoothingMode.AntiAlias;
             if (Fill.A > 0)
                 using (var path = JohanRoundButton.Rounded(new Rectangle(0, 0, Width - 1, Height - 1), Radius))
