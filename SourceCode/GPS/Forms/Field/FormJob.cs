@@ -23,6 +23,7 @@ namespace AgOpenGPS
             mf = callingForm as FormGPS;
 
             InitializeComponent();
+            JohanPasTekst.Koppel(this);   // Johan fork: shrink texts that do not fit (tablet 150 %)
 
             btnJobOpen.Text = gStr.gsOpen;
             btnJobNew.Text = gStr.gsNew;

@@ -42,7 +42,15 @@ namespace AgOpenGPS
         [DllImport("dwmapi.dll")] private static extern int DwmFlush();
         [DllImport("winmm.dll")] private static extern uint timeBeginPeriod(uint ms);
         [DllImport("winmm.dll")] private static extern uint timeEndPeriod(uint ms);
+        [DllImport("uxtheme.dll", CharSet = CharSet.Unicode)] private static extern int SetWindowTheme(IntPtr hwnd, string app, string idList);
         private static bool fijneKlok;
+
+        // the standard scrollbar is white on the dark pages (Percelen delen, tablet 11-12); the
+        // dark Explorer theme gives a dark bar on Windows 10 1809 and later, elsewhere nothing changes
+        private static void DonkereBalk(Control c)
+        {
+            try { SetWindowTheme(c.Handle, "DarkMode_Explorer", null); } catch { }
+        }
 
         // While a finger scrolls, the Windows timer ticks every 1 ms instead of every 15.6 ms. With the
         // coarse tick a scroll step came 16 or 31 ms apart against a 59 Hz screen: some frames moved twice,
@@ -73,8 +81,8 @@ namespace AgOpenGPS
                 Application.AddMessageFilter(filter);
             }
             var haak = new Haak();
-            if (panel.IsHandleCreated) haak.AssignHandle(panel.Handle);
-            panel.HandleCreated += (s, e) => { if (haak.Handle == IntPtr.Zero) haak.AssignHandle(panel.Handle); };
+            if (panel.IsHandleCreated) { haak.AssignHandle(panel.Handle); DonkereBalk(panel); }
+            panel.HandleCreated += (s, e) => { if (haak.Handle == IntPtr.Zero) haak.AssignHandle(panel.Handle); DonkereBalk(panel); };
             panel.Disposed += (s, e) => panelen.Remove(panel);
             Glad(panel);
         }

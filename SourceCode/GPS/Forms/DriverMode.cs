@@ -116,9 +116,9 @@ namespace AgOpenGPS
         // Called from FormBeheer; the handlers themselves are private to FormGPS
         // Both settings windows open full screen from Beheer (same construction as the upstream
         // button handlers in Controls.Designer.cs, only the window geometry is changed afterwards).
-        public void BeheerOpenConfig()
+        public void BeheerOpenConfig(string tab = null)
         {
-            using (var form = new FormConfig(this))
+            using (var form = new FormConfig(this) { JohanTab = tab })
             {
                 JohanBeeldvullend(form);
                 form.ShowDialog(this);
@@ -385,7 +385,8 @@ namespace AgOpenGPS
                 {
                     johanMeetA = pivotAxlePos;
                     johanMeetActief = true;
-                    TimedMessageBox(1500, "Meten", "Punt A staat hier; rij weg en lees de afstand af");
+                    // no message box: it lay over the distance pills (tablet 11-12); the amber button
+                    // and the pill "Afstand tot punt A" already show that measuring started
                 }
                 else johanMeetActief = false;
                 btnJMeet.BackColor = johanMeetActief ? JohanTheme.Amber : JohanTheme.Bg;
@@ -491,12 +492,13 @@ namespace AgOpenGPS
             {
                 // the photo stays on disk (BackPic in the field folder); switching on reads it again
                 worldGrid.BingMap = null;
-
+                // say what the button did: on the tablet it was unclear what the photo icon switches (11-12)
+                TimedMessageBox(1200, "Luchtfoto uit", "De foto blijft bewaard; tik nog eens om hem terug te zetten");
                 return;
             }
             var dirInfo = new System.IO.DirectoryInfo(System.IO.Path.Combine(RegistrySettings.fieldsDirectory, currentFieldDirectory));
             var fromDisk = new BingMapStreamer().TryRead(dirInfo);
-            if (fromDisk != null) { worldGrid.BingMap = fromDisk; return; }
+            if (fromDisk != null) { worldGrid.BingMap = fromDisk; TimedMessageBox(1200, "Luchtfoto aan", "Luchtfoto onder het perceel"); return; }
             // no photo yet: fetch the tiles for this field in the background (JohanLuchtfoto.cs), no map window
             JohanLuchtfotoOphalen();
         }

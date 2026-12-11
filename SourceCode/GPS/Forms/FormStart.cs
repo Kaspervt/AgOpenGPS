@@ -47,6 +47,8 @@ namespace AgOpenGPS
             ShowInTaskbar = false;
 
             BuildLayout();
+            // in one go: the tablet showed a frame with white blocks on the right half (11-12)
+            JohanInEenKeer.Koppel(this);
 
             tick.Tick += (s, e) => UpdateStatus();
             Load += (s, e) => { UpdateStatus(); tick.Start(); ArmSnapshot(); };

@@ -53,7 +53,7 @@ namespace AgOpenGPS
                 1, 16, 1, 0, "Gelijke breedte; ongelijke secties of zones via de knop hieronder");
 
             RijKnoppen(k, "Ongelijke secties of zones", "Opent het AgOpenGPS-venster, tabblad Secties",
-                ("Ongelijk…", () => mf.BeheerOpenConfig()));
+                ("Ongelijk…", () => mf.BeheerOpenConfig("tabTSections")));
 
             // attachment: trailing, fixed rear or front. The tank-between option stays in FormConfig.
             RijKeuze(k, "Aanbouw", new[] { "Getrokken", "Vast achter", "Voorop" },

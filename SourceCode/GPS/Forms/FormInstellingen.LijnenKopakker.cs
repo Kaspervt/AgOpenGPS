@@ -61,7 +61,7 @@ namespace AgOpenGPS
                     return mf.vehicle.isHydLiftOn ? "Aan" : "Uit";
                 },
                 "Alleen met de hef op de print",
-                ("Heftijden…", () => mf.BeheerOpenConfig()));
+                ("Heftijden…", () => mf.BeheerOpenConfig("tabAMachine")));
 
             // Look ahead time for picking the next line, seconds with one decimal
             RijGetal(k, "Zoektijd volgende lijn", "s",
@@ -89,7 +89,7 @@ namespace AgOpenGPS
                 () => Settings.Default.setFeatures.isUTurnOn ? JohanTheme.Green : JohanTheme.Grey,
                 () => Settings.Default.setFeatures.isUTurnOn ? "Aan" : "Uit",
                 "Staat uit; Johan keert zelf aan het eind van de lijn",
-                ("Draaicirkel…", () => mf.BeheerOpenConfig()));
+                ("Draaicirkel…", () => mf.BeheerOpenConfig("tabUTurn")));
         }
     }
 }

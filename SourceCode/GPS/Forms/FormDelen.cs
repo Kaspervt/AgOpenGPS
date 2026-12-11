@@ -82,7 +82,7 @@ namespace AgOpenGPS
             ToonKeuze();
 
             // right: the destinations
-            var rechts = Kaart(new Rectangle(x + kolom + gap, S(150), kolom, h - S(150) - S(130)), "Waarheen", "Een stick in de tablet, of een tablet van jullie met internet");
+            var rechts = Kaart(new Rectangle(x + kolom + gap, S(150), kolom, h - S(150) - S(130)), "Waarheen", "Stick in de tablet of een tablet met internet");
             doelen = new FlowLayoutPanel { Bounds = new Rectangle(S(16), S(84), kolom - S(32), rechts.Height - S(100)), FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoScroll = true, BackColor = JohanTheme.Panel };
             rechts.Controls.Add(doelen);
             AgOpenGPS.JohanVingerScroll.Koppel(doelen);
@@ -111,7 +111,8 @@ namespace AgOpenGPS
                 }
             };
             p.Controls.Add(new Label { Text = kop, Font = JohanTheme.Font(18F, FontStyle.Bold), AutoSize = true, Location = new Point(S(20), S(16)), BackColor = Color.Transparent });
-            p.Controls.Add(new Label { Text = sub, Font = JohanTheme.Font(10.5F), ForeColor = JohanTheme.Muted, AutoSize = true, Location = new Point(S(22), S(52)), BackColor = Color.Transparent });
+            // fixed width: an AutoSize label ran past the card and the sentence seemed to end on a comma (tablet 11-12)
+            p.Controls.Add(new Label { Text = sub, Font = JohanTheme.Font(10.5F), ForeColor = JohanTheme.Muted, AutoSize = false, AutoEllipsis = true, Bounds = new Rectangle(S(22), S(52), r.Width - S(44), S(28)), BackColor = Color.Transparent });
             Controls.Add(p);
             return p;
         }

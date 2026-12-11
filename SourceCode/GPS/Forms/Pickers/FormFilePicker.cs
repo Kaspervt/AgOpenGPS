@@ -26,6 +26,7 @@ namespace AgOpenGPS
         {
             mf = callingForm as FormGPS;
             InitializeComponent();
+            JohanPasTekst.Koppel(this);   // Johan fork: shrink texts and widen columns (tablet 150 %)
 
             // Translate UI
             this.Text = gStr.gsFieldPicker;

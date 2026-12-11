@@ -26,6 +26,7 @@ namespace AgOpenGPS
             //get copy of the calling main form
             mf = callingForm as FormGPS;
             InitializeComponent();
+            JohanPasTekst.Koppel(this);   // Johan fork: shrink texts that do not fit (tablet 150 %)
 
             tab1.Appearance = TabAppearance.FlatButtons;
             tab1.ItemSize = new Size(0, 1);
@@ -100,6 +101,9 @@ namespace AgOpenGPS
             nudFixJumpDistance.Controls[0].Enabled = false;
         }
 
+        // Johan fork: name of the tab page to open on (tabTSections, tabAMachine, tabUTurn); empty = summary
+        public string JohanTab { get; set; }
+
         private void FormConfig_Load(object sender, EventArgs e)
         {
             //since we reset, save current state
@@ -113,6 +117,8 @@ namespace AgOpenGPS
             SectionFeetInchesTotalWidthLabelUpdate(mf.isMetric, mf.tool.width);
 
             tab1.SelectedTab = tabSummary;
+            // Johan fork: the buttons on the settings page open the tab they are about (tablet 11-12)
+            if (!string.IsNullOrEmpty(JohanTab) && tab1.TabPages[JohanTab] is TabPage johanPagina) tab1.SelectedTab = johanPagina;
             //Label translations
             //configload-save
             labelUnitsBottom.Text = gStr.gsUnits + ":";
