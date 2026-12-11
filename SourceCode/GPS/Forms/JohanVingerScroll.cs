@@ -39,9 +39,23 @@ namespace AgOpenGPS
 
         [DllImport("user32.dll")] private static extern bool GetGestureInfo(IntPtr hGestureInfo, ref GESTUREINFO pGestureInfo);
         [DllImport("user32.dll")] private static extern bool CloseGestureInfoHandle(IntPtr hGestureInfo);
+        [DllImport("dwmapi.dll")] private static extern int DwmFlush();
+        [DllImport("winmm.dll")] private static extern uint timeBeginPeriod(uint ms);
+        [DllImport("winmm.dll")] private static extern uint timeEndPeriod(uint ms);
+        private static bool fijneKlok;
+
+        // While a finger scrolls, the Windows timer ticks every 1 ms instead of every 15.6 ms. With the
+        // coarse tick a scroll step came 16 or 31 ms apart against a 59 Hz screen: some frames moved twice,
+        // some not at all, which read as jerky (Kasper on the tablet, 11-12).
+        private static void FijneKlok(bool aan)
+        {
+            if (aan == fijneKlok) return;
+            fijneKlok = aan;
+            try { if (aan) timeBeginPeriod(1); else timeEndPeriod(1); } catch { }
+        }
 
         // Wacht: finger movement not yet applied; Gepland: an apply is already queued
-        private sealed class Staat { public int LaatsteY, Wacht; public bool Gepland; public Timer Klok; public int Stappen; public double Ms, MaxMs; }
+        private sealed class Staat { public int LaatsteY, Wacht; public bool Gepland, Vinger; public Timer Klok; public int Stappen; public double Ms, MaxMs; }
         private const uint GF_END = 0x4;
         private static readonly System.Diagnostics.Stopwatch meet = System.Diagnostics.Stopwatch.StartNew();
 
@@ -96,6 +110,7 @@ namespace AgOpenGPS
             if (!GetGestureInfo(m.LParam, ref gi) || gi.dwID != GID_PAN) return false;
 
             var st = panelen[panel];
+            if ((gi.dwFlags & GF_BEGIN) != 0) st.Vinger = true;
             if ((gi.dwFlags & GF_BEGIN) == 0)
             {
                 int dy = gi.y - st.LaatsteY;
@@ -109,7 +124,7 @@ namespace AgOpenGPS
                 }
             }
             st.LaatsteY = gi.y;
-            if ((gi.dwFlags & GF_END) != 0) Meld(panel, st);
+            if ((gi.dwFlags & GF_END) != 0) { Meld(panel, st); st.Vinger = false; if (!st.Gepland) FijneKlok(false); }
             CloseGestureInfoHandle(m.LParam);
             m.Result = IntPtr.Zero;
             return true;
@@ -122,10 +137,12 @@ namespace AgOpenGPS
             st.Gepland = true;
             if (st.Klok == null)
             {
-                st.Klok = new Timer { Interval = 15 };
-                st.Klok.Tick += (s, e) => { st.Klok.Stop(); Pas(panel, st); };
+                // timer messages come after all waiting input, so the backlog of gestures is drained first
+                st.Klok = new Timer { Interval = 1 };
+                st.Klok.Tick += (s, e) => { st.Klok.Stop(); Pas(panel, st); if (!st.Gepland && !st.Vinger) FijneKlok(false); };
                 panel.Disposed += (s, e) => st.Klok.Dispose();
             }
+            FijneKlok(true);
             st.Klok.Start();
         }
 
@@ -150,6 +167,9 @@ namespace AgOpenGPS
             st.Stappen++;
             st.Ms += ms;
             if (ms > st.MaxMs) st.MaxMs = ms;
+            // wait for the screen to show this step, so there is exactly one step per frame
+            // (movement that comes in meanwhile is added to the next step)
+            try { DwmFlush(); } catch { }
         }
 
         // one log line per finger stroke: how long a scroll step took to draw (measured on the tablet)
