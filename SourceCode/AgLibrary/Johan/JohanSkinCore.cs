@@ -116,6 +116,43 @@ namespace AgLibrary.Johan
             return bmp;
         }
 
+        // rendered 3D pictures (tractor, antenna, hitch drawings) looked like photos next to the line
+        // icons (tablet 11-12: "te echt"). Flatten them: greys to three theme tones, strong colours
+        // (the measuring lines and arrows that explain the drawing) to the light tone of their family.
+        public static Bitmap Vlak(Image src)
+        {
+            var bmp = new Bitmap(src.Width, src.Height, System.Drawing.Imaging.PixelFormat.Format32bppArgb);
+            using (var g = Graphics.FromImage(bmp)) g.DrawImageUnscaled(src, 0, 0);
+            var px = Pixels(bmp, out var d, out int n);
+            try
+            {
+                Color donker = JohanTheme.PanelLight, midden = JohanTheme.Muted, licht = JohanTheme.Text;
+                for (int i = 0; i < n; i += 4)
+                {
+                    int b = px[i], gr = px[i + 1], r = px[i + 2];
+                    if (px[i + 3] < 8) continue;
+                    int max = Math.Max(r, Math.Max(gr, b)), min = Math.Min(r, Math.Min(gr, b));
+                    double lum = (0.299 * r + 0.587 * gr + 0.114 * b) / 255.0;
+                    double sat = max == 0 ? 0 : (max - min) / (double)max;
+                    Color k;
+                    if (sat > 0.45 && max > 90)
+                    {
+                        float h = Color.FromArgb(r, gr, b).GetHue();
+                        k = h < 20 || h >= 330 ? Color.FromArgb(248, 113, 113)
+                          : h < 65 ? Color.FromArgb(252, 211, 77)
+                          : h < 165 ? Color.FromArgb(74, 222, 128)
+                          : h < 270 ? Color.FromArgb(96, 165, 250)
+                          : Color.FromArgb(232, 121, 249);
+                    }
+                    else k = lum < 0.33 ? donker : lum < 0.68 ? midden : licht;
+                    px[i] = k.B; px[i + 1] = k.G; px[i + 2] = k.R;
+                }
+                System.Runtime.InteropServices.Marshal.Copy(px, 0, d.Scan0, n);
+            }
+            finally { bmp.UnlockBits(d); }
+            return bmp;
+        }
+
         public static bool IsInstalled { get; private set; }
         private static SkinResourceManager current;
 
@@ -207,7 +244,7 @@ namespace AgLibrary.Johan
 
         // resourcesType: the generated Properties.Resources class of the host program;
         // map: resource name -> icon file; keepOriginal: pictures that must not be restyled
-        public static void Install(Type resourcesType, IDictionary<string, string> map, Func<string, Image, bool> keepOriginal)
+        public static void Install(Type resourcesType, IDictionary<string, string> map, Func<string, Image, bool> keepOriginal, ICollection<string> schaalMee = null)
         {
             if (IsInstalled) return;
             try
@@ -218,7 +255,7 @@ namespace AgLibrary.Johan
                 var field = resourcesType.GetField("resourceMan", BindingFlags.Static | BindingFlags.NonPublic);
                 if (field == null) { Log.EventWriter("Johan skin: resourceMan field not found, skipped"); return; }
 
-                current = new SkinResourceManager(resourcesType, dir, map, keepOriginal);
+                current = new SkinResourceManager(resourcesType, dir, map, keepOriginal, schaalMee);
                 field.SetValue(null, current);
                 IsInstalled = true;
                 Log.EventWriter("Johan skin installed from " + dir);
@@ -234,14 +271,16 @@ namespace AgLibrary.Johan
             private readonly string dir;
             private readonly IDictionary<string, string> map;
             private readonly Func<string, Image, bool> keepOriginal;
+            private readonly ICollection<string> schaalMee;
             private readonly Dictionary<string, Bitmap> cache = new Dictionary<string, Bitmap>();
 
-            public SkinResourceManager(Type resourcesType, string iconDir, IDictionary<string, string> iconMap, Func<string, Image, bool> keep)
+            public SkinResourceManager(Type resourcesType, string iconDir, IDictionary<string, string> iconMap, Func<string, Image, bool> keep, ICollection<string> schaal = null)
                 : base(resourcesType.FullName, resourcesType.Assembly)
             {
                 dir = iconDir;
                 map = iconMap ?? new Dictionary<string, string>();
                 keepOriginal = keep ?? ((n, img) => false);
+                schaalMee = schaal ?? new string[0];
             }
 
             // names that are not images (strings, icons, textures we never touch) skip the lookup
@@ -287,7 +326,7 @@ namespace AgLibrary.Johan
                         // Textures (z_) and QR codes stay exactly as they are.
                         result = null;
                         if (!name.StartsWith("z_") && !name.StartsWith("QR") && !JohanTheme.IsLight)
-                            try { if (LichtVel(origImg)) result = Lijn(origImg); } catch { result = null; }
+                            try { result = LichtVel(origImg) ? Lijn(origImg) : Vlak(origImg); } catch { result = null; }
                         if (result == null) result = origImg as Bitmap ?? new Bitmap(origImg);
                     }
                     else
@@ -301,7 +340,11 @@ namespace AgLibrary.Johan
                     string path = Path.Combine(dir, Resolve(file) + ".png");
                     if (File.Exists(path))
                     {
-                        var size = origImg.Size;
+                        // drawn at the screen scale: the buttons grew 150 % with the DPI, the pictures did not,
+                        // and where they were stretched to fill they came out soft (tablet 11-12: "niet scherp")
+                        // only the settings-window pictures: the main screen keeps the size it was laid out with
+                        bool mee = schaalMee.Contains(name);
+                        var size = mee ? new Size(JohanTheme.S(origImg.Width), JohanTheme.S(origImg.Height)) : origImg.Size;
                         try
                         {
                             using (var src = new Bitmap(path))
@@ -312,8 +355,10 @@ namespace AgLibrary.Johan
                                     g.InterpolationMode = InterpolationMode.HighQualityBicubic;
                                     g.SmoothingMode = SmoothingMode.AntiAlias;
                                     g.Clear(Color.Transparent);
-                                    // keep the icon square and centered inside non-square originals
+                                    // keep the icon square and centered inside non-square originals; a large
+                                    // illustration slot gets an icon of button size, not one filling the slot
                                     int s = Math.Min(size.Width, size.Height);
+                                    if (mee) s = Math.Min(s, JohanTheme.S(96));
                                     g.DrawImage(src, (size.Width - s) / 2, (size.Height - s) / 2, s, s);
                                 }
                                 result = bmp;
