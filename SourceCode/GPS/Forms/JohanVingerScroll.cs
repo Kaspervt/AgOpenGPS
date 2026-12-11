@@ -40,7 +40,8 @@ namespace AgOpenGPS
         [DllImport("user32.dll")] private static extern bool GetGestureInfo(IntPtr hGestureInfo, ref GESTUREINFO pGestureInfo);
         [DllImport("user32.dll")] private static extern bool CloseGestureInfoHandle(IntPtr hGestureInfo);
 
-        private sealed class Staat { public int LaatsteY; }
+        // Wacht: finger movement not yet applied; Gepland: an apply is already queued
+        private sealed class Staat { public int LaatsteY, Wacht; public bool Gepland; public Timer Klok; }
 
         private static readonly Dictionary<ScrollableControl, Staat> panelen = new Dictionary<ScrollableControl, Staat>();
         private static Filter filter;
@@ -98,15 +99,40 @@ namespace AgOpenGPS
                 int dy = gi.y - st.LaatsteY;
                 if (dy != 0)
                 {
-                    // AutoScrollPosition reads negative and is set positive; the setter clamps to the content
-                    int nu = -panel.AutoScrollPosition.Y;
-                    panel.AutoScrollPosition = new Point(-panel.AutoScrollPosition.X, Math.Max(0, nu - dy));
+                    // Gestures arrive faster than a slow tablet (i5 clocked down on battery) can redraw
+                    // the page. Collect the movement and scroll once when the queue is empty, so every
+                    // redraw shows the latest finger position instead of lagging behind a backlog.
+                    // A timer message comes after all waiting input, so the backlog is drained first.
+                    st.Wacht += dy;
+                    if (!st.Gepland)
+                    {
+                        st.Gepland = true;
+                        if (st.Klok == null)
+                        {
+                            st.Klok = new Timer { Interval = 15 };
+                            st.Klok.Tick += (s, e) => { st.Klok.Stop(); Pas(panel, st); };
+                            panel.Disposed += (s, e) => st.Klok.Dispose();
+                        }
+                        st.Klok.Start();
+                    }
                 }
             }
             st.LaatsteY = gi.y;
             CloseGestureInfoHandle(m.LParam);
             m.Result = IntPtr.Zero;
             return true;
+        }
+
+        private static void Pas(ScrollableControl panel, Staat st)
+        {
+            st.Gepland = false;
+            int dy = st.Wacht;
+            st.Wacht = 0;
+            if (dy == 0 || panel.IsDisposed) return;
+            // AutoScrollPosition reads negative and is set positive; the setter clamps to the content
+            int nu = -panel.AutoScrollPosition.Y;
+            panel.AutoScrollPosition = new Point(-panel.AutoScrollPosition.X, Math.Max(0, nu - dy));
+            panel.Update();
         }
 
         private sealed class Filter : IMessageFilter
