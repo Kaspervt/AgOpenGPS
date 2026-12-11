@@ -383,7 +383,10 @@ namespace AgOpenGPS
                 TextAlign = System.Drawing.ContentAlignment.MiddleCenter,
                 Location = new System.Drawing.Point(700, top),
                 Size = new System.Drawing.Size(140, 27),
-                Anchor = AnchorStyles.Bottom | AnchorStyles.Left
+                Anchor = AnchorStyles.Bottom | AnchorStyles.Left,
+                // Beheer has these three as rows; here they slid over Lijn-Nudge on the tablet (11-12).
+                // Kept invisible so the save code below still writes the loaded values back unchanged.
+                Visible = false
             };
             c.FlatAppearance.CheckedBackColor = System.Drawing.Color.LightGreen;
             tabBtns.Controls.Add(c);
@@ -396,6 +399,13 @@ namespace AgOpenGPS
             cboxDriverMode = MakeJohanCheckbox("Chauffeur", 495);
             cboxStartScreen = MakeJohanCheckbox("Startscherm", 525);
             cboxJohanIcons = MakeJohanCheckbox("Iconen (herstart)", 555);
+            // "Laterale lijn-swap" in a box sized for "Lateral" shrank to unreadable: widen it over the
+            // free space right of the button (the U-turn label ends left of it), centred on the button
+            var lat = labelLateralOnOff;
+            int breed = lat.Width * 17 / 10;
+            int midden = cboxFeatureLateral.Left + cboxFeatureLateral.Width / 2;
+            lat.SetBounds(Math.Max(labelUturnOnOff.Right + 2, midden - breed / 2), lat.Top, breed, lat.Height);
+            lat.Font = labelUturnOnOff.Font;
         }
 
         private void tabBtns_Enter(object sender, EventArgs e)

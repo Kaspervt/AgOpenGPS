@@ -38,6 +38,25 @@ namespace AgOpenGPS
             this.Text = gStr.gsAutoSteerConfiguration;
             //this.Width = 378;
             //this.Height = 462;
+            Shown += (s, e) => JohanPasVenster();
+        }
+
+        // tablet 11-12: at 150 % the close button, the status strip and the free-drive and gain panels
+        // fell outside the 1178x756 window. Grow to the content, at most the screen; scroll for the rest.
+        private void JohanPasVenster()
+        {
+            try
+            {
+                int r = 0, b = 0;
+                foreach (Control c in Controls) { r = Math.Max(r, c.Right); b = Math.Max(b, c.Bottom); }
+                var werk = Screen.FromControl(this).WorkingArea;
+                int rand = Width - ClientSize.Width, kop = Height - ClientSize.Height;
+                int w = Math.Min(r + 10, werk.Width - rand), h = Math.Min(b + 10, werk.Height - kop);
+                AutoScroll = w < r + 10 || h < b + 10;
+                ClientSize = new Size(Math.Max(ClientSize.Width, w), Math.Max(ClientSize.Height, h));
+                Location = new Point(werk.Left + (werk.Width - Width) / 2, werk.Top + (werk.Height - Height) / 2);
+            }
+            catch (Exception ex) { Log.EventWriter("Johan stuurwizard maat: " + ex.Message); }
         }
 
         private void FormSteer_Load(object sender, EventArgs e)

@@ -197,8 +197,10 @@
             // label4
             // 
             this.label4.AutoSize = true;
+            this.label4.Padding = new System.Windows.Forms.Padding(0);
+            this.label4.Margin = new System.Windows.Forms.Padding(0);
             this.label4.BackColor = System.Drawing.Color.Transparent;
-            this.label4.Font = new System.Drawing.Font("Tahoma", 14.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.label4.Font = new System.Drawing.Font("Tahoma", 11.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.label4.ForeColor = System.Drawing.SystemColors.ActiveCaptionText;
             this.label4.Location = new System.Drawing.Point(233, 591);
             this.label4.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
@@ -210,8 +212,10 @@
             // label2
             // 
             this.label2.AutoSize = true;
+            this.label2.Padding = new System.Windows.Forms.Padding(0);
+            this.label2.Margin = new System.Windows.Forms.Padding(0);
             this.label2.BackColor = System.Drawing.Color.Transparent;
-            this.label2.Font = new System.Drawing.Font("Tahoma", 14.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.label2.Font = new System.Drawing.Font("Tahoma", 11.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.label2.ForeColor = System.Drawing.SystemColors.ActiveCaptionText;
             this.label2.Location = new System.Drawing.Point(120, 591);
             this.label2.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
@@ -309,7 +313,8 @@
             // btnSort
             // 
             this.btnSort.BackColor = System.Drawing.Color.Transparent;
-            this.btnSort.Font = new System.Drawing.Font("Tahoma", 18F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnSort.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
+            this.btnSort.Font = new System.Drawing.Font("Tahoma", 14F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.btnSort.Image = global::AgOpenGPS.Properties.Resources.Sort;
             this.btnSort.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
             this.btnSort.Location = new System.Drawing.Point(834, 470);
@@ -318,7 +323,7 @@
             this.btnSort.Size = new System.Drawing.Size(147, 63);
             this.btnSort.TabIndex = 273;
             this.btnSort.Text = "Sort";
-            this.btnSort.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.btnSort.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
             this.btnSort.UseVisualStyleBackColor = false;
             this.btnSort.Click += new System.EventHandler(this.btnSort_Click);
             // 
@@ -368,8 +373,10 @@
             // label3
             // 
             this.label3.AutoSize = true;
+            this.label3.Padding = new System.Windows.Forms.Padding(0);
+            this.label3.Margin = new System.Windows.Forms.Padding(0);
             this.label3.BackColor = System.Drawing.Color.Transparent;
-            this.label3.Font = new System.Drawing.Font("Tahoma", 14.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.label3.Font = new System.Drawing.Font("Tahoma", 11.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.label3.ForeColor = System.Drawing.SystemColors.ActiveCaptionText;
             this.label3.Location = new System.Drawing.Point(4, 591);
             this.label3.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);

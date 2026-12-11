@@ -242,13 +242,32 @@ namespace AgLibrary.Johan
             if (IsNeutral(c)) return Lum(c) > 0.35 ? (knop ? Panel : Bg) : c;
             // only pale colours: loud ones (LimeGreen, Tomato, Yellow) are compared in code as a state
             // (AgIO FormUDP, FormSteerWiz, the sim panel) and must stay exactly what was set
-            if (Lum(c) < 0.6 || c.ToArgb() == Color.Yellow.ToArgb()) return c;
-            switch (Familie(c))
+            // the exact colours the code compares as a state stay; dark ones stay too
+            int argb = c.ToArgb();
+            if (argb == Color.Yellow.ToArgb() || argb == Color.LimeGreen.ToArgb() || argb == Color.Tomato.ToArgb() || argb == Color.Green.ToArgb() || Lum(c) < 0.4) return c;
+            // calm deep tint of the family with a light border (set in Vertaal): icons stay readable on it
+            return Diep(Familie(c));
+        }
+
+        public static Color Diep(char f)
+        {
+            switch (f)
             {
-                case 'g': return Green;
-                case 'r': return Red;
-                case 'a': return Amber;
-                default: return Blue;
+                case 'g': return Color.FromArgb(22, 92, 52);
+                case 'r': return Color.FromArgb(120, 34, 34);
+                case 'a': return Color.FromArgb(110, 78, 18);
+                default: return Color.FromArgb(30, 58, 120);
+            }
+        }
+
+        private static Color Rand(char f)
+        {
+            switch (f)
+            {
+                case 'g': return Color.FromArgb(74, 222, 128);
+                case 'r': return Color.FromArgb(248, 113, 113);
+                case 'a': return Color.FromArgb(252, 211, 77);
+                default: return Color.FromArgb(96, 165, 250);
             }
         }
 
@@ -285,6 +304,8 @@ namespace AgLibrary.Johan
                 {
                     var ch = bb.FlatAppearance.CheckedBackColor;
                     if (ch.A != 0) { var n = Achter(ch, true); if (n != ch) bb.FlatAppearance.CheckedBackColor = n; }
+                    // a tinted (aan) button gets a light border of its family
+                    foreach (char f in "grab") if (bb.BackColor.ToArgb() == Diep(f).ToArgb()) { bb.FlatAppearance.BorderColor = Rand(f); bb.FlatAppearance.BorderSize = Math.Max(2, bb.FlatAppearance.BorderSize); }
                 }
             }
             finally { bezig = false; }

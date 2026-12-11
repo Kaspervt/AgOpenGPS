@@ -32,11 +32,11 @@ namespace AgOpenGPS
             //
             // lblInfo
             //
-            this.lblInfo.Font = new System.Drawing.Font("Tahoma", 13F, System.Drawing.FontStyle.Italic);
+            this.lblInfo.Font = new System.Drawing.Font("Tahoma", 11F, System.Drawing.FontStyle.Italic);
             this.lblInfo.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(80)))), ((int)(((byte)(80)))), ((int)(((byte)(80)))));
             this.lblInfo.Location = new System.Drawing.Point(20, 15);
             this.lblInfo.Name = "lblInfo";
-            this.lblInfo.Size = new System.Drawing.Size(360, 80);
+            this.lblInfo.Size = new System.Drawing.Size(480, 80);
             this.lblInfo.Text = "info";
             this.lblInfo.TextAlign = System.Drawing.ContentAlignment.TopLeft;
             //
@@ -45,7 +45,7 @@ namespace AgOpenGPS
             this.lblWidth.Font = new System.Drawing.Font("Tahoma", 18F, System.Drawing.FontStyle.Bold);
             this.lblWidth.Location = new System.Drawing.Point(20, 105);
             this.lblWidth.Name = "lblWidth";
-            this.lblWidth.Size = new System.Drawing.Size(360, 40);
+            this.lblWidth.Size = new System.Drawing.Size(480, 40);
             this.lblWidth.Text = "Working Width";
             this.lblWidth.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             //
@@ -60,7 +60,7 @@ namespace AgOpenGPS
             this.nudWidth.Minimum = new decimal(new int[] { 1, 0, 0, 65536 });
             this.nudWidth.Name = "nudWidth";
             this.nudWidth.ReadOnly = true;
-            this.nudWidth.Size = new System.Drawing.Size(280, 54);
+            this.nudWidth.Size = new System.Drawing.Size(400, 54);
             this.nudWidth.TabIndex = 0;
             this.nudWidth.TextAlign = System.Windows.Forms.HorizontalAlignment.Center;
             this.nudWidth.Value = new decimal(new int[] { 60, 0, 0, 65536 });
@@ -69,7 +69,7 @@ namespace AgOpenGPS
             // lblUnitWidth
             //
             this.lblUnitWidth.Font = new System.Drawing.Font("Tahoma", 16F, System.Drawing.FontStyle.Bold);
-            this.lblUnitWidth.Location = new System.Drawing.Point(310, 150);
+            this.lblUnitWidth.Location = new System.Drawing.Point(430, 150);
             this.lblUnitWidth.Name = "lblUnitWidth";
             this.lblUnitWidth.Size = new System.Drawing.Size(70, 54);
             this.lblUnitWidth.Text = "m";
@@ -80,7 +80,7 @@ namespace AgOpenGPS
             this.lblPivot.Font = new System.Drawing.Font("Tahoma", 18F, System.Drawing.FontStyle.Bold);
             this.lblPivot.Location = new System.Drawing.Point(20, 220);
             this.lblPivot.Name = "lblPivot";
-            this.lblPivot.Size = new System.Drawing.Size(360, 40);
+            this.lblPivot.Size = new System.Drawing.Size(480, 40);
             this.lblPivot.Text = "Hitch Length";
             this.lblPivot.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             //
@@ -95,7 +95,7 @@ namespace AgOpenGPS
             this.nudPivotDistance.Minimum = new decimal(new int[] { 0, 0, 0, 0 });
             this.nudPivotDistance.Name = "nudPivotDistance";
             this.nudPivotDistance.ReadOnly = true;
-            this.nudPivotDistance.Size = new System.Drawing.Size(280, 54);
+            this.nudPivotDistance.Size = new System.Drawing.Size(400, 54);
             this.nudPivotDistance.TabIndex = 1;
             this.nudPivotDistance.TextAlign = System.Windows.Forms.HorizontalAlignment.Center;
             this.nudPivotDistance.Value = new decimal(new int[] { 100, 0, 0, 131072 });
@@ -104,7 +104,7 @@ namespace AgOpenGPS
             // lblUnitPivot
             //
             this.lblUnitPivot.Font = new System.Drawing.Font("Tahoma", 16F, System.Drawing.FontStyle.Bold);
-            this.lblUnitPivot.Location = new System.Drawing.Point(310, 265);
+            this.lblUnitPivot.Location = new System.Drawing.Point(430, 265);
             this.lblUnitPivot.Name = "lblUnitPivot";
             this.lblUnitPivot.Size = new System.Drawing.Size(70, 54);
             this.lblUnitPivot.Text = "m";
@@ -121,7 +121,7 @@ namespace AgOpenGPS
             this.btnStart.Image = global::AgOpenGPS.Properties.Resources.OK64;
             this.btnStart.Location = new System.Drawing.Point(20, 350);
             this.btnStart.Name = "btnStart";
-            this.btnStart.Size = new System.Drawing.Size(170, 80);
+            this.btnStart.Size = new System.Drawing.Size(230, 80);
             this.btnStart.TabIndex = 2;
             this.btnStart.Text = "Next";
             this.btnStart.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
@@ -138,9 +138,9 @@ namespace AgOpenGPS
             this.btnCancel.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnCancel.Font = new System.Drawing.Font("Tahoma", 20F, System.Drawing.FontStyle.Bold);
             this.btnCancel.Image = global::AgOpenGPS.Properties.Resources.Cancel64;
-            this.btnCancel.Location = new System.Drawing.Point(210, 350);
+            this.btnCancel.Location = new System.Drawing.Point(270, 350);
             this.btnCancel.Name = "btnCancel";
-            this.btnCancel.Size = new System.Drawing.Size(170, 80);
+            this.btnCancel.Size = new System.Drawing.Size(230, 80);
             this.btnCancel.TabIndex = 3;
             this.btnCancel.Text = "";
             this.btnCancel.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
@@ -152,7 +152,7 @@ namespace AgOpenGPS
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.None;
             this.BackColor = System.Drawing.Color.Gainsboro;
             this.CancelButton = this.btnCancel;
-            this.ClientSize = new System.Drawing.Size(400, 450);
+            this.ClientSize = new System.Drawing.Size(520, 450);
             this.ControlBox = false;
             this.Controls.Add(this.lblInfo);
             this.Controls.Add(this.lblWidth);

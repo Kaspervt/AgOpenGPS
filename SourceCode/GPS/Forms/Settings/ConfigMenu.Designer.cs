@@ -61,6 +61,32 @@ namespace AgOpenGPS
             configSummaryControl.UpdateSummary(mf);
             labelCurrentVehicle.Text = "Vehicle: " + RegistrySettings.vehicleProfileName;
             labelCurrentTool.Text = "Tool: " + RegistrySettings.toolProfileName;
+            JohanOnderbalk();
+        }
+
+        // tablet 11-12: "Vehicle: New Holland T7.210" got 68 px next to a wide right-aligned "Maatvoering:"
+        // and shrank to 6.8 pt. Units label hugs its value, the names get all the room left of it.
+        private void JohanOnderbalk()
+        {
+            try
+            {
+                labelUnitsBottom.AutoSize = true;
+                labelUnitsBottom.Left = lblFeetMeters.Left - labelUnitsBottom.Width - 6;
+                labelCurrentVehicle.Text = RegistrySettings.vehicleProfileName;
+                labelCurrentTool.Text = RegistrySettings.toolProfileName;
+                foreach (var l in new[] { labelCurrentVehicle, labelCurrentTool })
+                {
+                    l.AutoSize = false;
+                    l.AutoEllipsis = true;
+                    l.Left = 8;
+                    l.Width = Math.Max(40, labelUnitsBottom.Left - 20);
+                    l.Font = new Font(l.Font.FontFamily, 12F, l == labelCurrentVehicle ? FontStyle.Bold : FontStyle.Regular);
+                    l.Height = l.Font.Height + 4;
+                }
+                labelCurrentVehicle.Top = 4;
+                labelCurrentTool.Top = labelCurrentVehicle.Bottom + 2;
+            }
+            catch (Exception ex) { AgLibrary.Logging.Log.EventWriter("Johan onderbalk: " + ex.Message); }
         }
 
         #region No Sub menu Buttons

@@ -87,7 +87,8 @@
             // btnByDistance
             // 
             this.btnByDistance.BackColor = System.Drawing.Color.Transparent;
-            this.btnByDistance.Font = new System.Drawing.Font("Tahoma", 18F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnByDistance.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
+            this.btnByDistance.Font = new System.Drawing.Font("Tahoma", 14F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.btnByDistance.Image = global::AgOpenGPS.Properties.Resources.Sort;
             this.btnByDistance.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
             this.btnByDistance.Location = new System.Drawing.Point(210, 507);
@@ -96,7 +97,7 @@
             this.btnByDistance.Size = new System.Drawing.Size(147, 63);
             this.btnByDistance.TabIndex = 93;
             this.btnByDistance.Text = "Sort";
-            this.btnByDistance.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.btnByDistance.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
             this.btnByDistance.UseVisualStyleBackColor = false;
             this.btnByDistance.Click += new System.EventHandler(this.btnByDistance_Click);
             // 

@@ -159,8 +159,10 @@
             // label2
             // 
             this.label2.AutoSize = true;
+            this.label2.Padding = new System.Windows.Forms.Padding(0);
+            this.label2.Margin = new System.Windows.Forms.Padding(0);
             this.label2.BackColor = System.Drawing.Color.Transparent;
-            this.label2.Font = new System.Drawing.Font("Tahoma", 14.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.label2.Font = new System.Drawing.Font("Tahoma", 11.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.label2.ForeColor = System.Drawing.SystemColors.ActiveCaptionText;
             this.label2.Location = new System.Drawing.Point(336, 76);
             this.label2.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
@@ -172,8 +174,10 @@
             // label3
             // 
             this.label3.AutoSize = true;
+            this.label3.Padding = new System.Windows.Forms.Padding(0);
+            this.label3.Margin = new System.Windows.Forms.Padding(0);
             this.label3.BackColor = System.Drawing.Color.Transparent;
-            this.label3.Font = new System.Drawing.Font("Tahoma", 14.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.label3.Font = new System.Drawing.Font("Tahoma", 11.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.label3.ForeColor = System.Drawing.SystemColors.ActiveCaptionText;
             this.label3.Location = new System.Drawing.Point(506, 76);
             this.label3.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);

@@ -54,6 +54,68 @@ namespace AgLibrary.Johan
             return bmp;
         }
 
+        private static byte[] Pixels(Bitmap tmp, out System.Drawing.Imaging.BitmapData d, out int n)
+        {
+            d = tmp.LockBits(new Rectangle(0, 0, tmp.Width, tmp.Height), System.Drawing.Imaging.ImageLockMode.ReadWrite, System.Drawing.Imaging.PixelFormat.Format32bppArgb);
+            n = Math.Abs(d.Stride) * tmp.Height;
+            var px = new byte[n];
+            System.Runtime.InteropServices.Marshal.Copy(d.Scan0, px, 0, n);
+            return px;
+        }
+
+        // a drawing on a light sheet: more than a third of the visible pixels pale
+        public static bool LichtVel(Image src)
+        {
+            using (var tmp = new Bitmap(src.Width, src.Height, System.Drawing.Imaging.PixelFormat.Format32bppArgb))
+            {
+                using (var g = Graphics.FromImage(tmp)) g.DrawImageUnscaled(src, 0, 0);
+                var px = Pixels(tmp, out var d, out int n);
+                tmp.UnlockBits(d);
+                int zicht = 0, licht = 0;
+                for (int i = 0; i < n; i += 4)
+                {
+                    if (px[i + 3] < 128) continue;
+                    zicht++;
+                    double lum = (0.299 * px[i + 2] + 0.587 * px[i + 1] + 0.114 * px[i]) / 255.0;
+                    if (lum > 0.78) licht++;
+                }
+                return zicht > 0 && licht * 3 > zicht;
+            }
+        }
+
+        // pale sheet -> transparent (or a faint tint for pale blue/green zones), dark grey lines -> theme
+        // text colour, real colours (red/green bars, lights) stay: the drawing reads on the dark panel
+        public static Bitmap Lijn(Image src)
+        {
+            var bmp = new Bitmap(src.Width, src.Height, System.Drawing.Imaging.PixelFormat.Format32bppArgb);
+            using (var g = Graphics.FromImage(bmp)) g.DrawImageUnscaled(src, 0, 0);
+            var px = Pixels(bmp, out var d, out int n);
+            try
+            {
+                Color ink = JohanTheme.Text, tint = JohanTheme.PanelLight;
+                for (int i = 0; i < n; i += 4)
+                {
+                    int b = px[i], gr = px[i + 1], r = px[i + 2], a = px[i + 3];
+                    if (a < 8) continue;
+                    int max = Math.Max(r, Math.Max(gr, b)), min = Math.Min(r, Math.Min(gr, b));
+                    double lum = (0.299 * r + 0.587 * gr + 0.114 * b) / 255.0;
+                    double sat = max == 0 ? 0 : (max - min) / (double)max;
+                    if (lum > 0.78 && sat < 0.12) { px[i + 3] = 0; continue; }                 // white sheet
+                    if (lum > 0.7 && sat < 0.4)                                                   // pale blue/green zone
+                    { px[i] = tint.B; px[i + 1] = tint.G; px[i + 2] = tint.R; continue; }
+                    if (sat < 0.18)                                                               // grey and black lines
+                    {
+                        // darker line = stronger ink; mid greys (tractor body) become a soft ink
+                        double w = 1.0 - lum;
+                        px[i] = ink.B; px[i + 1] = ink.G; px[i + 2] = ink.R; px[i + 3] = (byte)(a * Math.Min(1.0, 0.35 + w));
+                    }
+                }
+                System.Runtime.InteropServices.Marshal.Copy(px, 0, d.Scan0, n);
+            }
+            finally { bmp.UnlockBits(d); }
+            return bmp;
+        }
+
         public static bool IsInstalled { get; private set; }
         private static SkinResourceManager current;
 
@@ -218,7 +280,16 @@ namespace AgLibrary.Johan
                 if (!map.TryGetValue(name, out string file))
                 {
                     // no hand-picked icon: keep textures and illustrations, restyle small button pictures
-                    if (keepOriginal(name, origImg)) result = origImg as Bitmap ?? new Bitmap(origImg);
+                    if (keepOriginal(name, origImg))
+                    {
+                        // illustrations on a white or pale-blue sheet stood out as bright blocks in the
+                        // dark windows (In/Uitschakeltijd, tablet 11-12): same drawing, dark-theme ink.
+                        // Textures (z_) and QR codes stay exactly as they are.
+                        result = null;
+                        if (!name.StartsWith("z_") && !name.StartsWith("QR") && !JohanTheme.IsLight)
+                            try { if (LichtVel(origImg)) result = Lijn(origImg); } catch { result = null; }
+                        if (result == null) result = origImg as Bitmap ?? new Bitmap(origImg);
+                    }
                     else
                     {
                         try { result = Mono(origImg, JohanTheme.Text); }
