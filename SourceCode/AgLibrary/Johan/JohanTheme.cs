@@ -480,6 +480,16 @@ namespace AgLibrary.Johan
                 if (IsNeutral(sb.BackColor)) sb.BackColor = Bg;
                 if (sb.IsHandleCreated) DonkerThema(sb);
                 sb.HandleCreated += (s, e) => DonkerThema((Control)s);
+                // the dark style does not reach a stand-alone bar (tablet v17): lay a themed bar over it,
+                // later, so no control collection changes while the theme walks through it
+                EventHandler leg = null;
+                leg = (s, e) =>
+                {
+                    var balk = (ScrollBar)s;
+                    balk.HandleCreated -= leg;
+                    try { balk.BeginInvoke(new Action(() => JohanSchuifbalk.Over(balk))); } catch { }
+                };
+                if (sb.IsHandleCreated) leg(sb, EventArgs.Empty); else sb.HandleCreated += leg;
             }
             else if (c is TrackBar)
             {

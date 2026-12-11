@@ -187,7 +187,13 @@ namespace AgOpenGPS
             else binnen = c.ClientSize.Width - c.Padding.Horizontal - 6;
             if (c is ButtonBase bb && bb.Image != null && bb.TextImageRelation != TextImageRelation.Overlay
                 && bb.TextImageRelation != TextImageRelation.ImageAboveText && bb.TextImageRelation != TextImageRelation.TextAboveImage)
+            {
                 binnen -= bb.Image.Width;
+                // the button keeps a border and a gap beside the icon: "Rij in perceel" measured as fitting
+                // but was drawn as "Rij in" with its second line cut off (tablet v18)
+                if (bb.TextImageRelation == TextImageRelation.ImageBeforeText || bb.TextImageRelation == TextImageRelation.TextBeforeImage)
+                    binnen -= (int)(14 * c.DeviceDpi / 96f);
+            }
             return binnen;
         }
 
