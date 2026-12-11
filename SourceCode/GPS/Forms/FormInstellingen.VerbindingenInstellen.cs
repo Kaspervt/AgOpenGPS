@@ -78,7 +78,12 @@ namespace AgOpenGPS
                 },
                 "Geen: de positie komt via het netwerk");
 
-            int[] snelheden = { 9600, 19200, 38400, 57600, 115200, 230400, 460800 };
+            // five that fit the card at 150 % (seven ran off the right edge on the tablet, 11-12);
+            // a different speed already set stays in the list so it is not lost
+            var lijst = new System.Collections.Generic.List<int> { 9600, 38400, 115200, 230400, 460800 };
+            int baudNu = JohanAgIO.Getal(d, "setPort_baudRateGPS", 9600);
+            if (!lijst.Contains(baudNu)) { lijst.Add(baudNu); lijst.Sort(); }
+            int[] snelheden = lijst.ToArray();
             RijKeuze(k, "GPS-snelheid", snelheden.Select(s => s.ToString()).ToArray(),
                 () => Math.Max(0, Array.IndexOf(snelheden, JohanAgIO.Getal(d, "setPort_baudRateGPS", 9600))),
                 i => zet("setPort_baudRateGPS", snelheden[i].ToString()),

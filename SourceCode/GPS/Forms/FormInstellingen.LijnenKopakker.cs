@@ -89,7 +89,7 @@ namespace AgOpenGPS
                 () => Settings.Default.setFeatures.isUTurnOn ? JohanTheme.Green : JohanTheme.Grey,
                 () => Settings.Default.setFeatures.isUTurnOn ? "Aan" : "Uit",
                 "Staat uit; Johan keert zelf aan het eind van de lijn",
-                ("Draaicirkel, afstand tot grens…", () => mf.BeheerOpenConfig()));
+                ("Draaicirkel…", () => mf.BeheerOpenConfig()));
         }
     }
 }

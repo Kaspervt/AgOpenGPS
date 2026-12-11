@@ -175,7 +175,25 @@ namespace AgOpenGPS
         {
             Form f = Application.OpenForms["FormEventViewer"];
             if (f != null) { f.Focus(); return; }
-            new FormEventViewer(System.IO.Path.Combine(RegistrySettings.logsDirectory, "AgOpenGPS_Events_Log.txt")).Show(this);
+            var log = new FormEventViewer(System.IO.Path.Combine(RegistrySettings.logsDirectory, "AgOpenGPS_Events_Log.txt"));
+            // the original window is small and its buttons fell below the edge at 150 % (tablet, 11-12):
+            // full screen, buttons laid out from the window size, Dutch texts
+            log.Text = "Logboek";
+            log.StartPosition = FormStartPosition.Manual;
+            log.Bounds = Screen.FromControl(this).WorkingArea;
+            log.Layout += (s, e) =>
+            {
+                var c = log.ClientSize;
+                int marge = JohanTheme.S(16), bh = JohanTheme.S(64), bw = JohanTheme.S(220);
+                Control rtb = log.Controls["rtbLogViewer"], sluit = log.Controls["btnExit"], ververs = log.Controls["btnRefresh"];
+                if (rtb == null || sluit == null || ververs == null) return;
+                sluit.Text = "Sluiten";
+                ververs.Text = "Vernieuwen";
+                sluit.Bounds = new System.Drawing.Rectangle(c.Width - marge - bw, c.Height - marge - bh, bw, bh);
+                ververs.Bounds = new System.Drawing.Rectangle(sluit.Left - marge - bw, sluit.Top, bw, bh);
+                rtb.Bounds = new System.Drawing.Rectangle(marge, marge, c.Width - 2 * marge, sluit.Top - 2 * marge);
+            };
+            log.Show(this);
         }
         public void BeheerShowOriginal()
         {
@@ -687,8 +705,10 @@ namespace AgOpenGPS
             if (!isJobStarted) lijn = "";
             else if (ct.isContourBtnOn) lijn = "Contour";
             else if (trk.idx > -1 && trk.idx < trk.gArr.Count) lijn = trk.gArr[trk.idx].name;
-            else lijn = trk.gArr.Count == 0 ? "Geen lijnen" : "Geen lijn gekozen";
-            lblJLijn.Text = lijn == "" ? "" : "Lijn:  " + lijn;
+            else lijn = null;
+            // short texts: "Lijn:  Geen lijnen" was cut to "Geen" in the top bar at 150 % (tablet, 11-12)
+            if (lijn == null) lblJLijn.Text = trk.gArr.Count == 0 ? "Geen lijn" : "Kies een lijn";
+            else lblJLijn.Text = lijn == "" ? "" : "Lijn:  " + lijn;
             lblJLijn.Visible = isJobStarted;
 
             // upstream lines the section buttons up again after a field opens; keep them away.

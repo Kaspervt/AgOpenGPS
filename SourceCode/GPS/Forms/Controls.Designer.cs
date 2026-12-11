@@ -1706,6 +1706,17 @@ namespace AgOpenGPS
             Settings.Default.setMenu_isSimulatorOn = simulatorOnToolStripMenuItem.Checked;
             Settings.Default.Save();
         }
+        // Johan fork: the simulator switch from Beheer (the main menu is hidden in kiosk mode).
+        // Same rules as the menu item; returns why it cannot, or null when switched.
+        public string JohanSimulator(bool aan)
+        {
+            if (aan && isSimDisabledLocked) return "De simulator gaat pas weer aan na een herstart van GPS.";
+            if (isJobStarted) return "Sluit eerst het perceel.";
+            if (aan && sentenceCounter < 299) return "Er komt een echte GPS binnen, de simulator kan niet aan.";
+            simulatorOnToolStripMenuItem.Checked = aan;
+            simulatorOnToolStripMenuItem_Click(simulatorOnToolStripMenuItem, EventArgs.Empty);
+            return timerSim.Enabled == aan ? null : "Lukt niet.";
+        }
         private void colorsToolStripMenuItem_Click(object sender, EventArgs e)
         {
             using (var form = new FormColor(this))

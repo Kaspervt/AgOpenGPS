@@ -16,7 +16,14 @@ namespace AgOpenGPS
             var k = Hoofdstuk("Onderhoud en programma", "Versie, logboek, importeren en de originele vensters.");
 
             // Version: the AgOpenGPS version this fork is built on, marked as the Johan build
-            RijTekst(k, "Versie", () => "Bewerking Kasper van Tilburg, op basis van AgOpenGPS " + Program.Version);
+            RijTekst(k, "Versie", () =>
+            {
+                // with the commit, as in Beheer > Status (tablet 11-12: the version here showed no commit)
+                string pv = Application.ProductVersion;
+                int plus = pv.IndexOf('+');
+                string commit = plus > 0 && pv.Length > plus + 8 ? ", versie " + pv.Substring(plus + 1, 8) : "";
+                return "Kasper van Tilburg, op basis van AgOpenGPS " + Program.Version + commit;
+            });
 
             // Event log of AgOpenGPS (FormEventViewer), same as the Beheer screen
             RijKnoppen(k, "Logboek", "Meldingen en storingen van vandaag",

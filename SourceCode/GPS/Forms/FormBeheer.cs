@@ -99,7 +99,7 @@ namespace AgOpenGPS
             // Opstarten
             var c1 = Card(new Rectangle(x, gridTop, cardW, cardH), "Opstarten");
             bool locked = JohanLock.IsLocked;
-            Row(c1, S(70), "Kioskstand: geen voorwaarden, AgIO mee, laatste perceel open", Settings.Default.setWindow_isKioskMode);
+            Row(c1, S(70), "Kioskstand: AgIO mee, laatste perceel open", Settings.Default.setWindow_isKioskMode);
             Row(c1, S(118), "Chauffeursmodus: alleen de rijknoppen", Settings.Default.setDisplay_isDriverMode);
             Row(c1, S(166), "Startscherm met foto en vinkjes", Settings.Default.setDisplay_isStartScreen);
             Row(c1, S(214), "Thema donker, iconen", Settings.Default.setDisplay_isJohanIcons,
@@ -125,13 +125,22 @@ namespace AgOpenGPS
             // Rechtstreeks naar AgOpenGPS
             var c3 = Card(new Rectangle(x, gridTop + cardH + gap, cardW, cardH), "Rechtstreeks naar AgOpenGPS");
             c3.Controls.Add(new Label { Text = "De volledige menu's, voor afstellen en storingen.", Font = JohanTheme.Font(10F), ForeColor = JohanTheme.Muted, AutoSize = true, Location = new Point(S(24), S(54)) });
-            int bw = (cardW - S(48) - S(12)) / 2, bh = S(56), by = S(92);
-            Knop(c3, new Rectangle(S(24), by, bw, bh), "Configuratie", "settings_licht_64", () => mf.BeheerOpenConfig());
-            Knop(c3, new Rectangle(S(24) + bw + S(12), by, bw, bh), "Stuurtest", "steering-wheel_licht_64", () => { using (var f = new FormStuurtest(mf)) f.ShowDialog(this); });
-            Knop(c3, new Rectangle(S(24), by + bh + S(12), bw, bh), "AgIO", "plug_licht_64", () => mf.BeheerOpenAgIO());
-            Knop(c3, new Rectangle(S(24) + bw + S(12), by + bh + S(12), bw, bh), "Logboek", "list_licht_64", () => mf.BeheerOpenLog());
+            // three columns, two rows: with three rows the last button fell off the card at 150 % (tablet, 11-12)
+            int bw = (cardW - S(48) - 2 * S(12)) / 3, bh = S(56), by = S(92);
+            int Kol(int i) => S(24) + i * (bw + S(12));
+            Knop(c3, new Rectangle(Kol(0), by, bw, bh), "Configuratie", "settings_licht_64", () => mf.BeheerOpenConfig());
+            Knop(c3, new Rectangle(Kol(1), by, bw, bh), "Stuurtest", "steering-wheel_licht_64", () => { using (var f = new FormStuurtest(mf)) f.ShowDialog(this); });
+            Knop(c3, new Rectangle(Kol(2), by, bw, bh), "AgIO", "plug_licht_64", () => mf.BeheerOpenAgIO());
+            Knop(c3, new Rectangle(Kol(0), by + bh + S(12), bw, bh), "Logboek", "list_licht_64", () => mf.BeheerOpenLog());
             // (the "original layout" button is gone on Kasper's request, 8-11; the long press on the menu still works)
-            Knop(c3, new Rectangle(S(24), by + 2 * (bh + S(12)), 2 * bw + S(12), bh), "Perceel importeren (KML, ISO-XML)", "file-import_licht_64", () => { Close(); mf.BeginInvoke(new Action(() => mf.JohanImportMenu())); });
+            Knop(c3, new Rectangle(Kol(1), by + bh + S(12), bw, bh), "KML, ISO-XML", "file-import_licht_64", () => { Close(); mf.BeginInvoke(new Action(() => mf.JohanImportMenu())); });
+            // the main menu (with the simulator switch) is hidden in kiosk mode; needed to measure with fixes indoors
+            Knop(c3, new Rectangle(Kol(2), by + bh + S(12), bw, bh), mf.timerSim.Enabled ? "Simulator uit" : "Simulator aan", "player-play_licht_64", () =>
+            {
+                string fout = mf.JohanSimulator(!mf.timerSim.Enabled);
+                if (fout != null) { mf.TimedMessageBox(3000, "Simulator", fout); return; }
+                Close();
+            });
 
             // Status
             var c4 = Card(new Rectangle(x + cardW + gap, gridTop + cardH + gap, cardW, cardH), "Status");

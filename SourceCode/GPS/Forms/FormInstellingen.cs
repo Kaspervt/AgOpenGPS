@@ -212,7 +212,11 @@ namespace AgOpenGPS
         private Panel Rij(Panel kaart, string label, string hint)
         {
             int y = kaart.Height - S(12);
-            var rij = new Panel { Bounds = new Rectangle(S(20), y, kaart.Width - 2 * S(20), S(62)), BackColor = JohanTheme.Bg, Tag = "rij" };
+            // a hint longer than one line gets a second line and a taller row (it was cut off at 150 %, tablet 11-12)
+            var hintFont = JohanTheme.Font(10F);
+            bool tweeRegels = hint != null && TextRenderer.MeasureText(hint, hintFont).Width > S(440);
+            int rijH = tweeRegels ? S(84) : S(62);
+            var rij = new Panel { Bounds = new Rectangle(S(20), y, kaart.Width - 2 * S(20), rijH), BackColor = JohanTheme.Bg, Tag = "rij" };
             rij.Paint += (s, e) =>
             {
                 using (var path = JohanRoundButton.Rounded(new Rectangle(0, 0, rij.Width - 1, rij.Height - 1), S(12)))
@@ -225,11 +229,11 @@ namespace AgOpenGPS
             };
             rij.Controls.Add(new Label { Text = label, Font = JohanTheme.Font(14F), ForeColor = JohanTheme.Text, AutoSize = false, Bounds = new Rectangle(S(16), hint == null ? 0 : S(4), S(440), hint == null ? S(62) : S(34)), TextAlign = ContentAlignment.MiddleLeft, BackColor = Color.Transparent });
             if (hint != null)
-                rij.Controls.Add(new Label { Text = hint, Font = JohanTheme.Font(10F), ForeColor = JohanTheme.Muted, AutoSize = false, Bounds = new Rectangle(S(16), S(36), S(440), S(24)), BackColor = Color.Transparent });
-            var vak = new Panel { Bounds = new Rectangle(S(470), 0, rij.Width - S(470), S(62)), BackColor = Color.Transparent, Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right };
+                rij.Controls.Add(new Label { Text = hint, Font = hintFont, ForeColor = JohanTheme.Muted, AutoSize = false, AutoEllipsis = true, Bounds = new Rectangle(S(16), S(36), S(440), tweeRegels ? S(46) : S(24)), BackColor = Color.Transparent });
+            var vak = new Panel { Bounds = new Rectangle(S(470), (rijH - S(62)) / 2, rij.Width - S(470), S(62)), BackColor = Color.Transparent, Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right };
             rij.Controls.Add(vak);
             kaart.Controls.Add(rij);
-            kaart.Height = y + S(62) + S(12) + S(8);
+            kaart.Height = y + rijH + S(12) + S(8);
             return vak;
         }
 
@@ -276,7 +280,7 @@ namespace AgOpenGPS
             var minKnop = Knop(vak, 0, S(52), "−", () => schrijf(Math.Max(min, Math.Round(lees() - stap, decimalen))));
             var waarde = Knop(vak, S(60), S(150), "", () => schrijf(FormGetal.Vraag(this, label, eenheid, min, max, lees(), decimalen, laatsteVeld)), true);
             var plusKnop = Knop(vak, S(218), S(52), "+", () => schrijf(Math.Min(max, Math.Round(lees() + stap, decimalen))));
-            vak.Controls.Add(new Label { Text = eenheid, Font = JohanTheme.Font(12F), ForeColor = JohanTheme.Muted, AutoSize = false, Bounds = new Rectangle(S(280), 0, S(80), S(62)), TextAlign = ContentAlignment.MiddleLeft, BackColor = Color.Transparent });
+            vak.Controls.Add(new Label { Text = eenheid, Font = JohanTheme.Font(12F), ForeColor = JohanTheme.Muted, AutoSize = false, Bounds = new Rectangle(S(280), 0, S(220), S(62)), AutoEllipsis = true, TextAlign = ContentAlignment.MiddleLeft, BackColor = Color.Transparent });
             verversers.Add(() => waarde.Text = Komma(lees(), decimalen));
         }
 

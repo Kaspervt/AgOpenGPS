@@ -27,13 +27,15 @@ namespace AgOpenGPS
             BuildLayout();
         }
 
+        private static int S(int px) => JohanTheme.S(px);
+
         private void BuildLayout()
         {
-            int w = Width, h = Height, x = 56;
-            Controls.Add(new Label { Text = "Nieuw perceel", Font = JohanTheme.Font(28F, FontStyle.Bold), AutoSize = true, Location = new Point(x, 36) });
-            Controls.Add(new Label { Text = "Kies waar het perceel vandaan komt", Font = JohanTheme.Font(11F), ForeColor = JohanTheme.Muted, AutoSize = true, Location = new Point(x + 2, 92) });
+            int w = Width, h = Height, x = S(56);  // every pixel size through S(): at 150 % the subtitle fell under the title (tablet, 11-12)
+            Controls.Add(new Label { Text = "Nieuw perceel", Font = JohanTheme.Font(28F, FontStyle.Bold), AutoSize = true, Location = new Point(x, S(36)) });
+            Controls.Add(new Label { Text = "Kies waar het perceel vandaan komt", Font = JohanTheme.Font(11F), ForeColor = JohanTheme.Muted, AutoSize = true, Location = new Point(x + S(2), S(92)) });
 
-            int cardW = (w - 2 * x - 20) / 2, cardH = 118, gap = 20, top = 150;
+            int gap = S(20), cardW = (w - 2 * x - gap) / 2, cardH = S(118), top = S(150);
             var items = new[]
             {
                 new { Titel = "Nieuw perceel", Uitleg = "Naam geven, grens uitrijden met de trekker, lijn maken", Icon = "plus_licht_64", Actie = new Action(async () => { await NieuwPerceel(); }) },
@@ -55,14 +57,14 @@ namespace AgOpenGPS
                     Text = "",
                     Image = JohanSkin.Icon(it.Icon, 40),
                     ImageAlign = ContentAlignment.MiddleLeft,
-                    Padding = new Padding(24, 0, 0, 0)
+                    Padding = new Padding(S(24), 0, 0, 0)
                 };
                 card.FlatAppearance.BorderSize = 0;
                 card.FlatAppearance.MouseOverBackColor = JohanTheme.PanelLight;
                 var actie = it.Actie;
                 card.Click += (s, e) => actie();
-                var t = new Label { Text = it.Titel, Font = JohanTheme.Font(16F, FontStyle.Bold), ForeColor = JohanTheme.Text, BackColor = Color.Transparent, AutoSize = true, Location = new Point(90, 28) };
-                var u = new Label { Text = it.Uitleg, Font = JohanTheme.Font(10.5F), ForeColor = JohanTheme.Muted, BackColor = Color.Transparent, AutoSize = false, Bounds = new Rectangle(90, 62, cardW - 110, 40) };
+                var t = new Label { Text = it.Titel, Font = JohanTheme.Font(16F, FontStyle.Bold), ForeColor = JohanTheme.Text, BackColor = Color.Transparent, AutoSize = true, Location = new Point(S(90), S(28)) };
+                var u = new Label { Text = it.Uitleg, Font = JohanTheme.Font(10.5F), ForeColor = JohanTheme.Muted, BackColor = Color.Transparent, AutoSize = false, Bounds = new Rectangle(S(90), S(62), cardW - S(110), S(40)) };
                 t.Click += (s, e) => actie();
                 u.Click += (s, e) => actie();
                 card.Controls.Add(t);
@@ -73,7 +75,7 @@ namespace AgOpenGPS
             var terug = new JohanRoundButton
             {
                 Text = "Terug",
-                Bounds = new Rectangle(x, h - 100, 200, 64),
+                Bounds = new Rectangle(x, h - S(100), S(200), S(64)),
                 BackColor = JohanTheme.Panel,
                 ForeColor = JohanTheme.Text,
                 FlatStyle = FlatStyle.Flat,
