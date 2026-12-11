@@ -55,6 +55,8 @@ namespace AgOpenGPS
                 AutoScroll = w < r + 10 || h < b + 10;
                 ClientSize = new Size(Math.Max(ClientSize.Width, w), Math.Max(ClientSize.Height, h));
                 Location = new Point(werk.Left + (werk.Width - Width) / 2, werk.Top + (werk.Height - Height) / 2);
+                // AutoScroll jumps to the focused control and cut off the left edge (tablet v14): start at the top left
+                if (AutoScroll) BeginInvoke((Action)(() => AutoScrollPosition = Point.Empty));
             }
             catch (Exception ex) { Log.EventWriter("Johan stuurwizard maat: " + ex.Message); }
         }

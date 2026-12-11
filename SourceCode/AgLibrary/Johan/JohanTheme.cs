@@ -196,6 +196,24 @@ namespace AgLibrary.Johan
         [System.Runtime.InteropServices.DllImport("kernel32.dll")]
         private static extern uint GetCurrentThreadId();
 
+        [System.Runtime.InteropServices.DllImport("uxtheme.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
+        private static extern int SetWindowTheme(IntPtr hWnd, string app, string idList);
+
+        [System.Runtime.InteropServices.DllImport("user32.dll")]
+        private static extern IntPtr SendMessage(IntPtr hWnd, int msg, IntPtr wParam, IntPtr lParam);
+
+        private static void KaalThema(Control c)
+        {
+            try
+            {
+                SetWindowTheme(c.Handle, "", "");
+                // PBM_SETBKCOLOR / PBM_SETBARCOLOR take a COLORREF (0x00BBGGRR)
+                SendMessage(c.Handle, 0x2001, IntPtr.Zero, (IntPtr)ColorTranslator.ToWin32(c.BackColor));
+                SendMessage(c.Handle, 0x0409, IntPtr.Zero, (IntPtr)ColorTranslator.ToWin32(c.ForeColor));
+            }
+            catch { }
+        }
+
         private static IntPtr CbtProc(int nCode, IntPtr wParam, IntPtr lParam)
         {
             if (nCode == HCBT_ACTIVATE)
@@ -304,6 +322,12 @@ namespace AgLibrary.Johan
                 {
                     var ch = bb.FlatAppearance.CheckedBackColor;
                     if (ch.A != 0) { var n = Achter(ch, true); if (n != ch) bb.FlatAppearance.CheckedBackColor = n; }
+                    // on touch the last tapped button keeps its hover colour; the system default is a
+                    // pale grey that showed as a white tile (tablet 11-12, Type werktuig)
+                    var mo = bb.FlatAppearance.MouseOverBackColor;
+                    if (mo.IsEmpty || (mo.A != 0 && IsNeutral(mo) && Lum(mo) > 0.35)) bb.FlatAppearance.MouseOverBackColor = PanelLight;
+                    var md = bb.FlatAppearance.MouseDownBackColor;
+                    if (md.IsEmpty || (md.A != 0 && IsNeutral(md) && Lum(md) > 0.35)) bb.FlatAppearance.MouseDownBackColor = PanelLight;
                     // a tinted (aan) button gets a light border of its family
                     foreach (char f in "grab") if (bb.BackColor.ToArgb() == Diep(f).ToArgb()) { bb.FlatAppearance.BorderColor = Rand(f); bb.FlatAppearance.BorderSize = Math.Max(2, bb.FlatAppearance.BorderSize); }
                 }
@@ -436,7 +460,16 @@ namespace AgLibrary.Johan
             {
                 InstallTabDrawing(tabs);
             }
-            else if (c is TrackBar || c is ProgressBar || c is ScrollBar)
+            else if (c is ProgressBar pb)
+            {
+                // the themed bar is always white with a green fill (tablet 11-12, stuurwizard);
+                // without the visual style the bar takes BackColor and ForeColor
+                pb.BackColor = PanelLight;
+                pb.ForeColor = Color.FromArgb(74, 222, 128);
+                if (pb.IsHandleCreated) KaalThema(pb);
+                pb.HandleCreated += (s, e) => KaalThema((Control)s);
+            }
+            else if (c is TrackBar || c is ScrollBar)
             {
                 if (IsNeutral(c.BackColor)) c.BackColor = Bg;
             }
