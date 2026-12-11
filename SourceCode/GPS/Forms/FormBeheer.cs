@@ -115,11 +115,13 @@ namespace AgOpenGPS
             {
                 c2.Controls.Add(new Label { Text = "Simulator (geen GPS aangesloten)", Font = JohanTheme.Font(12F, FontStyle.Bold), ForeColor = JohanTheme.Text, AutoSize = true, Location = new Point(S(24), S(166)) });
                 // five buttons, text only, so the block fits the card at 150 % (tablet 11-12: Rechtuit fell off)
+                int sw = (cardW - S(48) - 4 * S(10)) / 5, sy = S(194), sh = S(48);
                 Knop(c2, new Rectangle(S(24), sy, sw, sh), "Rijden", "player-play_licht_64", () => { mf.sim.stepDistance = 0.15; });
                 Knop(c2, new Rectangle(S(24) + sw + S(10), sy, sw, sh), "Stop", "player-stop_licht_64", () => { mf.sim.stepDistance = 0; });
                 Knop(c2, new Rectangle(S(24) + 2 * (sw + S(10)), sy, sw, sh), "Links", "arrow-left_licht_64", () => { mf.sim.steerAngleScrollBar = Math.Max(-30, mf.sim.steerAngleScrollBar - 8); });
                 Knop(c2, new Rectangle(S(24) + 3 * (sw + S(10)), sy, sw, sh), "Rechts", "arrow-right_licht_64", () => { mf.sim.steerAngleScrollBar = Math.Min(30, mf.sim.steerAngleScrollBar + 8); });
                 Knop(c2, new Rectangle(S(24) + 4 * (sw + S(10)), sy, sw, sh), "Rechtuit", "arrow-bar-to-right_licht_64", () => { mf.sim.steerAngleScrollBar = 0; });
+                foreach (Control k in c2.Controls) if (k is Button kb && kb.Width == sw) { kb.Image = null; kb.Padding = Padding.Empty; kb.Text = kb.Text.Trim(); kb.TextAlign = ContentAlignment.MiddleCenter; }
             }
 
             // Rechtstreeks naar AgOpenGPS
