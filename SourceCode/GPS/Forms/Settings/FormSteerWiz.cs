@@ -64,6 +64,24 @@ namespace AgOpenGPS
                 AutoScroll = w < r + 10 || h < b + 10;
                 ClientSize = new Size(Math.Max(ClientSize.Width, w), Math.Max(ClientSize.Height, h));
                 Location = new Point(werk.Left + (werk.Width - Width) / 2, werk.Top + (werk.Height - Height) / 2);
+                // anchored to the bottom, the close button stayed partly below the edge (tablet v20): pull it in
+                foreach (Control c in Controls)
+                {
+                    if (c.Bottom > ClientSize.Height) c.Top = Math.Max(0, ClientSize.Height - c.Height - 4);
+                    if (c.Right > ClientSize.Width) c.Left = Math.Max(0, ClientSize.Width - c.Width - 4);
+                }
+                // the gain panel, now visible (tablet v20): the background pictures ran through the texts, upstream
+                // parks unused controls to the right of the page, and "Look Ahead (m) 888" is never filled in
+                int pagina = tabControl1.DisplayRectangle.Width;
+                foreach (TabPage tp in tabControl1.TabPages)
+                {
+                    tp.BackgroundImage = null;
+                    if (pagina > 100)
+                        foreach (Control c in tp.Controls)
+                            if (c.Left >= pagina) c.Visible = false;
+                }
+                lblLookAhead.Visible = false;
+                label21.Visible = false;
                 // AutoScroll jumps to the focused control and cut off the left edge (tablet v14): start at the top left
                 if (AutoScroll) BeginInvoke((Action)(() => AutoScrollPosition = Point.Empty));
             }
