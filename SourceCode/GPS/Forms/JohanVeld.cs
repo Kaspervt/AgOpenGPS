@@ -244,6 +244,7 @@ namespace AgOpenGPS
         }
 
         // ---- shutdown from Beheer or the start screen: our own question, then the normal AgOpenGPS close
+        public bool johanImportNaBeheer;     // Beheer asked for the KML/ISO-XML menu once all windows are closed
         public int johanAfsluitKeuze = -1;   // 0 exit, 2 shut the computer down, -1 ask the AgOpenGPS way
         public void JohanAfsluiten(bool computerUit)
         {

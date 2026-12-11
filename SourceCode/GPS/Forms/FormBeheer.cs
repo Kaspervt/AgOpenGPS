@@ -139,8 +139,8 @@ namespace AgOpenGPS
             {
                 // open the menu only once Beheer is really gone: before that it still counted as an owned
                 // window and the menu answered "Vensters nog geopend" (tablet v15)
-                FormClosed += (s, e) => mf.BeginInvoke(new Action(() => mf.JohanImportMenu()));
-                Owner = null;
+                // whoever opened Beheer (the driver screen, or Instellingen) closes and then opens the menu
+                mf.johanImportNaBeheer = true;
                 Close();
             });
             // the main menu (with the simulator switch) is hidden in kiosk mode; needed to measure with fixes indoors

@@ -46,6 +46,12 @@ namespace AgOpenGPS
                 {
                     f.ShowDialog(this);
                 }
+                if (mf.johanImportNaBeheer)
+                {
+                    mf.johanImportNaBeheer = false;
+                    perceelImporteren();
+                    return;
+                }
                 // Beheer closes itself when the shutdown question was answered; follow it
                 if (mf.johanAfsluitKeuze >= 0)
                 {

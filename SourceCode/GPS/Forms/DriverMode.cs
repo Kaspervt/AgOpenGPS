@@ -110,6 +110,7 @@ namespace AgOpenGPS
             }
             // long press on the speed block: the Beheer page from the canvas
             using (var f = new FormBeheer(this)) f.ShowDialog(this);
+            if (johanImportNaBeheer) { johanImportNaBeheer = false; BeginInvoke(new Action(JohanImportMenu)); }
             JohanAfsluitenUitvoeren();
         }
 

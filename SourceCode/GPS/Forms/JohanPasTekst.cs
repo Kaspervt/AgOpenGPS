@@ -152,7 +152,10 @@ namespace AgOpenGPS
             int beschikbaar = Beschikbaar(c);
             if (beschikbaar <= 0) return;
             Font origineel = c.Font;
-            float min = origineel.Size * 0.65f;
+            // a button with its icon beside the text has one line only: there a smaller word beats a lost word
+            bool eenRegel = c is ButtonBase eb && eb.Image != null
+                && (eb.TextImageRelation == TextImageRelation.ImageBeforeText || eb.TextImageRelation == TextImageRelation.TextBeforeImage);
+            float min = origineel.Size * (eenRegel ? 0.5f : 0.65f);
             Font f = origineel;
             while (Breedte(c, f, beschikbaar) > beschikbaar || (!c.AutoSize && Hoogte(c, f, beschikbaar) > c.ClientSize.Height + 2))
             {
