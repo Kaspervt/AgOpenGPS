@@ -105,18 +105,7 @@ namespace AgOpenGPS
                     // the page. Collect the movement and scroll once when the queue is empty, so every
                     // redraw shows the latest finger position instead of lagging behind a backlog.
                     // A timer message comes after all waiting input, so the backlog is drained first.
-                    st.Wacht += dy;
-                    if (!st.Gepland)
-                    {
-                        st.Gepland = true;
-                        if (st.Klok == null)
-                        {
-                            st.Klok = new Timer { Interval = 15 };
-                            st.Klok.Tick += (s, e) => { st.Klok.Stop(); Pas(panel, st); };
-                            panel.Disposed += (s, e) => st.Klok.Dispose();
-                        }
-                        st.Klok.Start();
-                    }
+                    Plan(panel, st, dy);
                 }
             }
             st.LaatsteY = gi.y;
@@ -126,17 +115,47 @@ namespace AgOpenGPS
             return true;
         }
 
+        private static void Plan(ScrollableControl panel, Staat st, int dy)
+        {
+            st.Wacht += dy;
+            if (st.Gepland) return;
+            st.Gepland = true;
+            if (st.Klok == null)
+            {
+                st.Klok = new Timer { Interval = 15 };
+                st.Klok.Tick += (s, e) => { st.Klok.Stop(); Pas(panel, st); };
+                panel.Disposed += (s, e) => st.Klok.Dispose();
+            }
+            st.Klok.Start();
+        }
+
+        private const int WM_SETREDRAW = 0x000B, WM_MOUSEWHEEL = 0x020A;
+        private const uint RDW_INVALIDATE = 0x1, RDW_ERASE = 0x4, RDW_ALLCHILDREN = 0x80, RDW_UPDATENOW = 0x100, RDW_FRAME = 0x400;
+        [DllImport("user32.dll")] private static extern IntPtr SendMessage(IntPtr hWnd, int msg, IntPtr wParam, IntPtr lParam);
+        [DllImport("user32.dll")] private static extern bool RedrawWindow(IntPtr hWnd, IntPtr rect, IntPtr rgn, uint flags);
+
         private static void Pas(ScrollableControl panel, Staat st)
         {
             st.Gepland = false;
             int dy = st.Wacht;
             st.Wacht = 0;
-            if (dy == 0 || panel.IsDisposed) return;
-            // AutoScrollPosition reads negative and is set positive; the setter clamps to the content
+            if (dy == 0 || panel.IsDisposed || !panel.IsHandleCreated) return;
             long t0 = meet.ElapsedTicks;
-            int nu = -panel.AutoScrollPosition.Y;
-            panel.AutoScrollPosition = new Point(-panel.AutoScrollPosition.X, Math.Max(0, nu - dy));
-            panel.Update();
+            // Move with drawing off and draw the page once afterwards. Otherwise Windows shifts the
+            // old pixels and every row and button repaints on its own: the page moved in pieces and
+            // left coloured edges of buttons behind (seen on the tablet, 11-12).
+            SendMessage(panel.Handle, WM_SETREDRAW, IntPtr.Zero, IntPtr.Zero);
+            try
+            {
+                // AutoScrollPosition reads negative and is set positive; the setter clamps to the content
+                int nu = -panel.AutoScrollPosition.Y;
+                panel.AutoScrollPosition = new Point(-panel.AutoScrollPosition.X, Math.Max(0, nu - dy));
+            }
+            finally
+            {
+                SendMessage(panel.Handle, WM_SETREDRAW, (IntPtr)1, IntPtr.Zero);
+            }
+            RedrawWindow(panel.Handle, IntPtr.Zero, IntPtr.Zero, RDW_INVALIDATE | RDW_ERASE | RDW_FRAME | RDW_ALLCHILDREN | RDW_UPDATENOW);
             double ms = (meet.ElapsedTicks - t0) * 1000.0 / System.Diagnostics.Stopwatch.Frequency;
             st.Stappen++;
             st.Ms += ms;
@@ -163,6 +182,18 @@ namespace AgOpenGPS
             protected override void WndProc(ref Message m)
             {
                 if (m.Msg == WM_GESTURE && Verwerk(ref m)) return;
+                // the mouse wheel (a mouse on the tablet, or the laptop) takes the same clean route
+                if (m.Msg == WM_MOUSEWHEEL)
+                {
+                    var panel = Control.FromHandle(Handle) as ScrollableControl;
+                    if (panel != null && panelen.TryGetValue(panel, out Staat st))
+                    {
+                        int delta = (short)(((long)m.WParam >> 16) & 0xFFFF);
+                        Plan(panel, st, delta * AgLibrary.Johan.JohanTheme.S(100) / 120);
+                        m.Result = IntPtr.Zero;
+                        return;
+                    }
+                }
                 base.WndProc(ref m);
             }
         }

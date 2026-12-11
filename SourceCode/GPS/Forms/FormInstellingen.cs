@@ -121,8 +121,14 @@ namespace AgOpenGPS
             Controls.Add(body);
             JohanVingerScroll.Koppel(body);
 
+            // measured on the tablet: opening this page froze the screen for a few seconds (11-12)
+            var bouwKlok = System.Diagnostics.Stopwatch.StartNew();
             BouwHoofdstukken();
+            long bouwMs = bouwKlok.ElapsedMilliseconds;
             Stapel();
+            int telControls(Control c) { int n = 1; foreach (Control k in c.Controls) n += telControls(k); return n; }
+            Log.EventWriter("Johan instellingen: hoofdstukken " + bouwMs + " ms, stapelen " + (bouwKlok.ElapsedMilliseconds - bouwMs) + " ms, " + telControls(body) + " onderdelen");
+            Shown += (s, e) => Log.EventWriter("Johan instellingen: op het scherm na " + bouwKlok.ElapsedMilliseconds + " ms");
 
             var terug = new JohanRoundButton
             {
