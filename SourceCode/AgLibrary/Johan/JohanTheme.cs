@@ -202,6 +202,11 @@ namespace AgLibrary.Johan
         [System.Runtime.InteropServices.DllImport("user32.dll")]
         private static extern IntPtr SendMessage(IntPtr hWnd, int msg, IntPtr wParam, IntPtr lParam);
 
+        private static void DonkerThema(Control c)
+        {
+            try { SetWindowTheme(c.Handle, "DarkMode_Explorer", null); } catch { }
+        }
+
         private static void KaalThema(Control c)
         {
             try
@@ -469,7 +474,14 @@ namespace AgLibrary.Johan
                 if (pb.IsHandleCreated) KaalThema(pb);
                 pb.HandleCreated += (s, e) => KaalThema((Control)s);
             }
-            else if (c is TrackBar || c is ScrollBar)
+            else if (c is ScrollBar sb)
+            {
+                // a scroll bar ignores BackColor; the Windows dark style draws it dark (stuurwizard gains, tablet v15)
+                if (IsNeutral(sb.BackColor)) sb.BackColor = Bg;
+                if (sb.IsHandleCreated) DonkerThema(sb);
+                sb.HandleCreated += (s, e) => DonkerThema((Control)s);
+            }
+            else if (c is TrackBar)
             {
                 if (IsNeutral(c.BackColor)) c.BackColor = Bg;
             }

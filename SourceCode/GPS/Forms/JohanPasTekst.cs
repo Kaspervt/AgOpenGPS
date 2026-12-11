@@ -191,7 +191,10 @@ namespace AgOpenGPS
         private static int Breedte(Control c, Font f, int beschikbaar)
         {
             // a box with room for more lines may wrap; then only the longest word has to fit
-            bool meerRegels = !c.AutoSize && c.Height >= f.Height * 2;
+            // a button with its icon beside the text draws one line: "Vanuit bestaand" lost its second word (tablet v15)
+            bool naastPlaatje = c is ButtonBase nb && nb.Image != null
+                && (nb.TextImageRelation == TextImageRelation.ImageBeforeText || nb.TextImageRelation == TextImageRelation.TextBeforeImage);
+            bool meerRegels = !c.AutoSize && !naastPlaatje && c.Height >= f.Height * 2;
             if (!meerRegels) return TextRenderer.MeasureText(c.Text, f).Width;
             int langste = 0;
             foreach (string w in c.Text.Split(' ', '\n')) langste = Math.Max(langste, TextRenderer.MeasureText(w, f).Width);

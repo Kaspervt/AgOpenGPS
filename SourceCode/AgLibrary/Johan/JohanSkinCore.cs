@@ -244,7 +244,12 @@ namespace AgLibrary.Johan
 
         // resourcesType: the generated Properties.Resources class of the host program;
         // map: resource name -> icon file; keepOriginal: pictures that must not be restyled
-        public static void Install(Type resourcesType, IDictionary<string, string> map, Func<string, Image, bool> keepOriginal, ICollection<string> schaalMee = null)
+        // keep this signature: the AgIO.exe on the tablet is built separately and calls it
+        // (v14 replaced it by an optional parameter and AgIO stopped with MissingMethodException)
+        public static void Install(Type resourcesType, IDictionary<string, string> map, Func<string, Image, bool> keepOriginal)
+            => Install(resourcesType, map, keepOriginal, null);
+
+        public static void Install(Type resourcesType, IDictionary<string, string> map, Func<string, Image, bool> keepOriginal, ICollection<string> schaalMee)
         {
             if (IsInstalled) return;
             try
