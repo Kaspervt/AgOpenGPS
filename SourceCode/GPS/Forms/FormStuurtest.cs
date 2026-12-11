@@ -26,6 +26,7 @@ namespace AgOpenGPS
         private vec3 startFix;
         private double diameter;
         private int stil;
+        private double meterAct = double.NaN, meterSet = double.NaN;
 
         // board choices, edited here and sent together
         private int sensor;        // 0 none, 1 encoder, 2 pressure, 3 current
@@ -111,21 +112,31 @@ namespace AgOpenGPS
         }
 
         // one row with a label left and a choice or on/off right, inside the board card
+        // label column and button area; the buttons share the room that is left (tablet 11-12: "Druk" and
+        // "Geen" ran out of the card, hints were cut off, the last rows slid under the send button)
+        private const int LabelW = 250, KnopX = 270;
+
         private void Rij(Panel k, ref int y, string label, string[] opties, Func<int> lees, Action<int> schrijf, string hint = null)
         {
-            k.Controls.Add(new Label { Text = label, Font = JohanTheme.Font(14F), AutoSize = false, Bounds = new Rectangle(S(20), y, S(300), hint == null ? S(52) : S(30)), TextAlign = ContentAlignment.MiddleLeft, BackColor = Color.Transparent });
-            if (hint != null) k.Controls.Add(new Label { Text = hint, Font = JohanTheme.Font(10F), ForeColor = JohanTheme.Muted, AutoSize = false, Bounds = new Rectangle(S(20), y + S(28), S(300), S(22)), BackColor = Color.Transparent });
-            int x = S(330);
+            k.Controls.Add(new Label { Text = label, Font = JohanTheme.Font(13F), AutoSize = false, Bounds = new Rectangle(S(20), y, S(LabelW), hint == null ? S(52) : S(26)), TextAlign = ContentAlignment.MiddleLeft, BackColor = Color.Transparent });
+            if (hint != null) k.Controls.Add(new Label { Text = hint, Font = JohanTheme.Font(9.5F), ForeColor = JohanTheme.Muted, AutoSize = false, Bounds = new Rectangle(S(20), y + S(26), S(LabelW), S(34)), BackColor = Color.Transparent });
+            int x = S(KnopX), gap = S(8);
+            int ruimte = k.ClientSize.Width - SystemInformation.VerticalScrollBarWidth - S(12) - x;
+            var fnt = JohanTheme.Font(13F, FontStyle.Bold);
+            var breed = new int[opties.Length];
+            int totaal = 0;
+            for (int i = 0; i < opties.Length; i++) { breed[i] = TextRenderer.MeasureText(opties[i], fnt).Width + S(28); totaal += breed[i]; }
+            totaal += gap * (opties.Length - 1);
+            if (totaal > ruimte) for (int i = 0; i < opties.Length; i++) breed[i] = (ruimte - gap * (opties.Length - 1)) / opties.Length;
             var knoppen = new System.Collections.Generic.List<JohanRoundButton>();
             for (int i = 0; i < opties.Length; i++)
             {
                 int n = i;
-                int w = TextRenderer.MeasureText(opties[i], JohanTheme.Font(13F, FontStyle.Bold)).Width + S(28);
-                knoppen.Add(Knop(k, new Rectangle(x, y + S(2), w, S(48)), opties[i], () => { schrijf(n); gewijzigd = true; }));
-                x += w + S(8);
+                knoppen.Add(Knop(k, new Rectangle(x, y + S(4), breed[i], S(48)), opties[i], () => { schrijf(n); gewijzigd = true; }));
+                x += breed[i] + gap;
             }
             verversers.Add(() => { int cur = lees(); for (int i = 0; i < knoppen.Count; i++) { bool aan = i == cur; knoppen[i].BackColor = aan ? JohanTheme.Blue : JohanTheme.PanelLight; knoppen[i].ForeColor = aan ? Color.White : JohanTheme.Text; } });
-            y += S(62);
+            y += S(66);
         }
 
         private void BuildLayout()
@@ -141,6 +152,8 @@ namespace AgOpenGPS
 
             // --- meter: a bar from the centre to the actual angle, a marker for the wanted angle
             meter = new Panel { Bounds = new Rectangle(S(20), S(92), kt.Width - S(40), S(64)), BackColor = JohanTheme.Bg };
+            // double buffered: it is repainted ten times a second and flickered on the tablet (11-12)
+            typeof(Panel).GetProperty("DoubleBuffered", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).SetValue(meter, true, null);
             meter.Paint += MeterPaint;
             kt.Controls.Add(meter);
             kt.Controls.Add(new Label { Text = "links  40°", Font = JohanTheme.Font(10F), ForeColor = JohanTheme.Muted, AutoSize = true, Location = new Point(S(20), S(160)), BackColor = Color.Transparent });
@@ -155,8 +168,8 @@ namespace AgOpenGPS
             lblPwm = Waarde(kt, S(20) + 3 * vw, vy, vw, "Motor (PWM)");
 
             // --- free steering: on/off, left, straight, right
-            int by = S(300), bh = S(64);
-            kt.Controls.Add(new Label { Text = "Vrij sturen: de print stuurt naar de hoek die je hier kiest, zonder lijn. Alleen stilstaand of heel rustig.", Font = JohanTheme.Font(10.5F), ForeColor = JohanTheme.Muted, AutoSize = false, Bounds = new Rectangle(S(20), by - S(28), kt.Width - S(40), S(24)), BackColor = Color.Transparent });
+            int by = S(322), bh = S(56);
+            kt.Controls.Add(new Label { Text = "Vrij sturen: de print stuurt naar de hoek die je hier kiest, zonder lijn. Alleen stilstaand of heel rustig.", Font = JohanTheme.Font(10.5F), ForeColor = JohanTheme.Muted, AutoSize = false, Bounds = new Rectangle(S(20), by - S(50), kt.Width - S(40), S(46)), BackColor = Color.Transparent });
             btnVrij = Knop(kt, new Rectangle(S(20), by, S(170), bh), "Vrij sturen", () =>
             {
                 bool aan = !mf.vehicle.isInFreeDriveMode;
@@ -168,7 +181,7 @@ namespace AgOpenGPS
             btnRechts = Knop(kt, new Rectangle(S(20) + S(418), by, S(110), bh), "5°  →", () => { if (mf.vehicle.isInFreeDriveMode) mf.vehicle.driveFreeSteerAngle = Math.Min(40, mf.vehicle.driveFreeSteerAngle + 5); }, true);
 
             // --- zero the wheel angle sensor, as FormSteer btnZeroWAS does
-            int zy = by + bh + S(40);
+            int zy = by + bh + S(36);
             kt.Controls.Add(new Label { Text = "Wielen recht zetten en dan nulstellen: die stand is voortaan recht vooruit.", Font = JohanTheme.Font(10.5F), ForeColor = JohanTheme.Muted, AutoSize = false, Bounds = new Rectangle(S(20), zy - S(28), kt.Width - S(40), S(24)), BackColor = Color.Transparent });
             Knop(kt, new Rectangle(S(20), zy, S(260), bh), "Wielhoek nulstellen", () =>
             {
@@ -183,7 +196,7 @@ namespace AgOpenGPS
             });
 
             // --- measure the steer angle: drive a full circle at a fixed wheel angle
-            int my = zy + bh + S(40);
+            int my = zy + bh + S(36);
             kt.Controls.Add(new Label { Text = "Stuurhoek meten: stuur vol in, rij een hele cirkel; de diameter geeft de echte hoek.", Font = JohanTheme.Font(10.5F), ForeColor = JohanTheme.Muted, AutoSize = false, Bounds = new Rectangle(S(20), my - S(28), kt.Width - S(40), S(24)), BackColor = Color.Transparent });
             btnMeten = Knop(kt, new Rectangle(S(20), my, S(200), bh), "Start meting", () =>
             {
@@ -193,11 +206,16 @@ namespace AgOpenGPS
             lblMeten = new Label { Text = "", Font = JohanTheme.Font(14F, FontStyle.Bold), AutoSize = false, Bounds = new Rectangle(S(20) + S(212), my, kt.Width - S(40) - S(212), bh), TextAlign = ContentAlignment.MiddleLeft, BackColor = Color.Transparent };
             kt.Controls.Add(lblMeten);
 
-            // --- board card
-            int y = S(92);
+            // --- board card: the rows scroll between the header and the send button
+            var lijst = new Panel { Bounds = new Rectangle(0, S(84), kb.Width, kb.Height - S(84) - S(104)), AutoScroll = true, BackColor = JohanTheme.Panel };
+            kb.Controls.Add(lijst);
+            JohanVingerScroll.Koppel(lijst);
+            var bord = kb;
+            kb = lijst;
+            int y = S(8);
             Rij(kb, ref y, "Draaisensor stuurwiel", new[] { "Geen", "Encoder", "Druk", "Stroom" }, () => sensor, i => sensor = i, "Merkt dat Johan het stuur vastpakt");
             Rij(kb, ref y, "Drempel draaisensor", new[] { "−", "+" }, () => -1, i => drempel = Math.Max(0, Math.Min(255, drempel + (i == 0 ? -13 : 13))), "In procenten, hoger is minder gevoelig");
-            var lblDrempel = new Label { Font = JohanTheme.Font(14F, FontStyle.Bold), AutoSize = false, Bounds = new Rectangle(S(330) + S(120), y - S(62) + S(2), S(90), S(48)), TextAlign = ContentAlignment.MiddleLeft, BackColor = Color.Transparent };
+            var lblDrempel = new Label { Font = JohanTheme.Font(14F, FontStyle.Bold), AutoSize = false, Bounds = new Rectangle(S(KnopX) + S(140), y - S(66) + S(4), S(90), S(48)), TextAlign = ContentAlignment.MiddleLeft, BackColor = Color.Transparent };
             kb.Controls.Add(lblDrempel);
             verversers.Add(() => lblDrempel.Text = ((int)(drempel * 0.3921568627)).ToString() + " %");
             Rij(kb, ref y, "Motor driver", new[] { "Cytron", "IBT2" }, () => cytron ? 0 : 1, i => cytron = i == 0);
@@ -208,6 +226,7 @@ namespace AgOpenGPS
             Rij(kb, ref y, "Relais omkeren", new[] { "Uit", "Aan" }, () => relaisOm ? 1 : 0, i => relaisOm = i == 1);
             Rij(kb, ref y, "Danfoss-ventiel", new[] { "Uit", "Aan" }, () => danfoss ? 1 : 0, i => danfoss = i == 1, "Alleen bij een hydraulisch Danfoss-ventiel");
 
+            kb = bord;
             var verstuur = Knop(kb, new Rectangle(S(20), kb.Height - S(20) - S(64), kb.Width - S(40), S(64)), "Verstuur naar de stuurprint en bewaar", VerstuurBord, true);
             verstuur.BackColor = JohanTheme.Green; verstuur.ForeColor = Color.White;
             verversers.Add(() => { verstuur.BackColor = gewijzigd ? JohanTheme.Green : JohanTheme.PanelLight; verstuur.ForeColor = gewijzigd ? Color.White : JohanTheme.Text; });
@@ -253,8 +272,8 @@ namespace AgOpenGPS
 
         private void Tik()
         {
-            meter.Invalidate();
             double act = mf.mc.actualSteerAngleDegrees, set = mf.guidanceLineSteerAngle * 0.01;
+            if (act != meterAct || set != meterSet) { meterAct = act; meterSet = set; meter.Invalidate(); }
             lblGewenst.Text = Komma(set, 1) + "°";
             lblWerkelijk.Text = Komma(act, 1) + "°";
             double err = act - set;
