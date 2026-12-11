@@ -51,6 +51,15 @@ namespace AgOpenGPS
                 foreach (Control c in Controls) { r = Math.Max(r, c.Right); b = Math.Max(b, c.Bottom); }
                 var werk = Screen.FromControl(this).WorkingArea;
                 int rand = Width - ClientSize.Width, kop = Height - ClientSize.Height;
+                // a little too big (tablet v19: the gain panel fell some 40 px off the right edge, which put
+                // scroll bars on both sides and hid the other gain bars): scale the content down a bit instead
+                float f = Math.Min(1f, Math.Min((werk.Width - rand - 10f) / Math.Max(1, r + 10), (werk.Height - kop - 10f) / Math.Max(1, b + 10)));
+                if (f < 1f && f >= 0.8f)
+                {
+                    foreach (Control c in Controls) c.Scale(new SizeF(f, f));
+                    r = 0; b = 0;
+                    foreach (Control c in Controls) { r = Math.Max(r, c.Right); b = Math.Max(b, c.Bottom); }
+                }
                 int w = Math.Min(r + 10, werk.Width - rand), h = Math.Min(b + 10, werk.Height - kop);
                 AutoScroll = w < r + 10 || h < b + 10;
                 ClientSize = new Size(Math.Max(ClientSize.Width, w), Math.Max(ClientSize.Height, h));
