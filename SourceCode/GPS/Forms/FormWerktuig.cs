@@ -50,6 +50,7 @@ namespace AgOpenGPS
                 BackColor = JohanTheme.Bg
             };
             Controls.Add(lijst);
+            AgOpenGPS.JohanVingerScroll.Koppel(lijst);
 
             if (Directory.Exists(RegistrySettings.toolsDirectory))
             {

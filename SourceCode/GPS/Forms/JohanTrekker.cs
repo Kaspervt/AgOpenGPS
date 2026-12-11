@@ -67,6 +67,7 @@ namespace AgOpenGPS
                     BackColor = JohanTheme.Bg
                 };
                 f.Controls.Add(lijst);
+                AgOpenGPS.JohanVingerScroll.Koppel(lijst);
 
                 foreach (string naam in namen)
                 {

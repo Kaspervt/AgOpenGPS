@@ -387,6 +387,7 @@ namespace AgOpenGPS
                     f.Controls.Add(new System.Windows.Forms.Label { Text = "Wat staat er op de stick?", Font = AgLibrary.Johan.JohanTheme.Font(28F, System.Drawing.FontStyle.Bold), AutoSize = true, Location = new System.Drawing.Point(x, AgLibrary.Johan.JohanTheme.S(36)) });
                     var lijst = new System.Windows.Forms.FlowLayoutPanel { Bounds = new System.Drawing.Rectangle(x, AgLibrary.Johan.JohanTheme.S(120), f.Width - 2 * x, f.Height - AgLibrary.Johan.JohanTheme.S(250)), FlowDirection = System.Windows.Forms.FlowDirection.TopDown, WrapContents = false, AutoScroll = true };
                     f.Controls.Add(lijst);
+                    AgOpenGPS.JohanVingerScroll.Koppel(lijst);
                     foreach (var p in pakketten)
                     {
                         var pk = p;

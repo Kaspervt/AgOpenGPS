@@ -55,6 +55,7 @@ namespace AgOpenGPS
 
             var body = new Panel { Bounds = new Rectangle(x, S(150), w - 2 * x, h - S(150) - S(130)), AutoScroll = true, BackColor = JohanTheme.Bg };
             Controls.Add(body);
+            AgOpenGPS.JohanVingerScroll.Koppel(body);
             int y = 0;
             foreach (var v in verschillen)
             {

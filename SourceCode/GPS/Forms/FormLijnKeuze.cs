@@ -83,6 +83,7 @@ namespace AgOpenGPS
             var lijst = new Panel { Bounds = new Rectangle(pad, pad + S(44), Width - 2 * pad, rijY - gap - pad - S(44)), AutoScroll = true, BackColor = JohanTheme.Bar };
             lijst.MouseDown += (s, e) => stil = 0;
             Controls.Add(lijst);
+            AgOpenGPS.JohanVingerScroll.Koppel(lijst);
             int y = 0;
             foreach (int i in idx)
             {

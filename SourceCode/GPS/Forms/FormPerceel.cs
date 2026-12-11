@@ -78,6 +78,7 @@ namespace AgOpenGPS
                 BackColor = bg
             };
             Controls.Add(lijst);
+            AgOpenGPS.JohanVingerScroll.Koppel(lijst);
 
             foreach (var rij in LeesPercelen())
             {

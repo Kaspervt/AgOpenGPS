@@ -66,13 +66,19 @@ namespace AgOpenGPS
             };
             Controls.Add(lblTekst);
 
-            // keys
+            // right column with cancel and OK; the keys get the room to the left of it
+            int bx = w - x - S(340), bw = S(340);
+
+            // keys: designed for 938 units wide (widest row); narrower when the screen is scaled
+            // up (1920 wide at 150 % leaves less room), so no key runs under OK and Annuleren
+            double f = Math.Min(1.0, (bx - x - S(24)) / (double)S(938));
+            int K(int units) => (int)Math.Round(S(units) * f);
             string[] rijen = { "1234567890", "qwertyuiop", "asdfghjkl", "zxcvbnm" };
-            int kw = S(84), kh = S(56), gap = S(8), ky = S(124);
+            int kw = K(84), kh = S(56), gap = K(8), ky = S(124);
             var letters = new System.Collections.Generic.List<Button>();
             for (int r = 0; r < rijen.Length; r++)
             {
-                int kx = x + r * (r == 0 ? 0 : S(26)) + (r == 3 ? S(20) : 0);
+                int kx = x + r * (r == 0 ? 0 : K(26)) + (r == 3 ? K(20) : 0);
                 for (int c = 0; c < rijen[r].Length; c++)
                 {
                     string t = rijen[r][c].ToString();
@@ -83,18 +89,23 @@ namespace AgOpenGPS
             letterToetsen = letters.ToArray();
             // bottom row: shift, space, dash, backspace
             int y4 = ky + 4 * (kh + gap);
-            var shift = Toets(new Rectangle(x, y4, S(130), kh), "⇧ Hoofdletter", () => { hoofdletter = !hoofdletter; ZetLetters(); });
-            shift.Font = JohanTheme.Font(12F, FontStyle.Bold);
-            Toets(new Rectangle(x + S(138), y4, S(360), kh), "spatie", () => Typ(" "));
-            Toets(new Rectangle(x + S(506), y4, S(72), kh), ".", () => Typ("."));   // addresses (ntrip.example.nl)
-            Toets(new Rectangle(x + S(586), y4, kw, kh), "-", () => Typ("-"));
-            var back = Toets(new Rectangle(x + S(586) + kw + gap, y4, S(120), kh), "⌫", () => { if (eersteToets) { tekst = ""; eersteToets = false; } else if (tekst.Length > 0) tekst = tekst.Substring(0, tekst.Length - 1); Toon(); });
-            var wis = Toets(new Rectangle(x + S(586) + kw + gap + S(128), y4, S(90), kh), "Wis", () => { tekst = ""; eersteToets = false; Toon(); });
+            int bxk = x;
+            Button Onder(int units, string t, Action actie)
+            {
+                var b = Toets(new Rectangle(bxk, y4, K(units), kh), t, actie);
+                bxk += K(units) + gap;
+                return b;
+            }
+            var shift = Onder(130, "⇧ Hoofdletter", () => { hoofdletter = !hoofdletter; ZetLetters(); });
+            shift.Font = JohanTheme.Font(f < 0.95 ? 10.5F : 12F, FontStyle.Bold);
+            Onder(360, "spatie", () => Typ(" "));
+            Onder(72, ".", () => Typ("."));   // addresses (ntrip.example.nl)
+            Onder(84, "-", () => Typ("-"));
+            Onder(120, "⌫", () => { if (eersteToets) { tekst = ""; eersteToets = false; } else if (tekst.Length > 0) tekst = tekst.Substring(0, tekst.Length - 1); Toon(); });
+            var wis = Onder(90, "Wis", () => { tekst = ""; eersteToets = false; Toon(); });
             wis.Font = JohanTheme.Font(13F, FontStyle.Bold);
             ZetLetters();
 
-            // right: cancel and OK
-            int bx = w - x - S(340), bw = S(340);
             var annuleren = Toets(new Rectangle(bx, S(18), bw, S(64)), "Annuleren", () => { DialogResult = DialogResult.Cancel; Close(); });
             annuleren.Font = JohanTheme.Font(14F, FontStyle.Bold);
             var ok = Toets(new Rectangle(bx, S(96), bw, S(120)), "OK", Bevestig);

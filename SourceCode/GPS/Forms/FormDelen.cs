@@ -51,6 +51,7 @@ namespace AgOpenGPS
             var links = Kaart(new Rectangle(x, S(150), kolom, h - S(150) - S(130)), "Welke percelen", "Tik om aan of uit te zetten");
             var lijst = new FlowLayoutPanel { Bounds = new Rectangle(S(16), S(84), kolom - S(32), links.Height - S(100)), FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoScroll = true, BackColor = JohanTheme.Panel };
             links.Controls.Add(lijst);
+            AgOpenGPS.JohanVingerScroll.Koppel(lijst);
             foreach (string dir in Directory.Exists(RegistrySettings.fieldsDirectory) ? Directory.GetDirectories(RegistrySettings.fieldsDirectory).OrderBy(d => d).ToArray() : new string[0])
             {
                 if (!File.Exists(Path.Combine(dir, "Field.txt"))) continue;
@@ -84,6 +85,7 @@ namespace AgOpenGPS
             var rechts = Kaart(new Rectangle(x + kolom + gap, S(150), kolom, h - S(150) - S(130)), "Waarheen", "Een stick in de tablet, of een tablet van jullie met internet");
             doelen = new FlowLayoutPanel { Bounds = new Rectangle(S(16), S(84), kolom - S(32), rechts.Height - S(100)), FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoScroll = true, BackColor = JohanTheme.Panel };
             rechts.Controls.Add(doelen);
+            AgOpenGPS.JohanVingerScroll.Koppel(doelen);
             VulDoelen(null, "zoeken…");
 
             lblStatus = new Label { Font = JohanTheme.Font(12F), ForeColor = JohanTheme.Muted, AutoSize = false, Bounds = new Rectangle(x + S(220), h - S(96), w - 2 * x - S(240), S(56)), TextAlign = ContentAlignment.MiddleLeft, Text = "Van de stick halen: perceellijst, knop Van de stick" };
