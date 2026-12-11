@@ -702,9 +702,14 @@ namespace AgOpenGPS
             if (panelJohanTop == null || !isDriverMode || isDriverUnlocked || !panelJohanTop.Visible) return;
 
             double ha = isJobStarted ? fd.areaOuterBoundary / 10000.0 : 0;
-            btnJPerceel.Text = isJobStarted
+            string perceelTekst = isJobStarted
                 ? currentFieldDirectory + (ha > 0 ? "   " + ha.ToString("0.0") + " ha" : "")
                 : "Kies perceel";
+            // the name matters more than the size: drop the hectares when both do not fit (tablet v16, "Eimeren bieten 1")
+            if (isJobStarted && ha > 0 && btnJPerceel.Width > 0
+                && TextRenderer.MeasureText(perceelTekst, btnJPerceel.Font).Width > btnJPerceel.Width - S(24) - S(24) - S(16))
+                perceelTekst = currentFieldDirectory;
+            if (btnJPerceel.Text != perceelTekst) btnJPerceel.Text = perceelTekst;
 
             string lijn;
             if (!isJobStarted) lijn = "";

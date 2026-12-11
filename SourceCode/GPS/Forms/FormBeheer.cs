@@ -135,7 +135,14 @@ namespace AgOpenGPS
             Knop(c3, new Rectangle(Kol(2), by, bw, bh), "AgIO", "plug_licht_64", () => mf.BeheerOpenAgIO());
             Knop(c3, new Rectangle(Kol(0), by + bh + S(12), bw, bh), "Logboek", "list_licht_64", () => mf.BeheerOpenLog());
             // (the "original layout" button is gone on Kasper's request, 8-11; the long press on the menu still works)
-            Knop(c3, new Rectangle(Kol(1), by + bh + S(12), bw, bh), "KML, ISO-XML", "file-import_licht_64", () => { Close(); mf.BeginInvoke(new Action(() => mf.JohanImportMenu())); });
+            Knop(c3, new Rectangle(Kol(1), by + bh + S(12), bw, bh), "KML, ISO-XML", "file-import_licht_64", () =>
+            {
+                // open the menu only once Beheer is really gone: before that it still counted as an owned
+                // window and the menu answered "Vensters nog geopend" (tablet v15)
+                FormClosed += (s, e) => mf.BeginInvoke(new Action(() => mf.JohanImportMenu()));
+                Owner = null;
+                Close();
+            });
             // the main menu (with the simulator switch) is hidden in kiosk mode; needed to measure with fixes indoors
             Knop(c3, new Rectangle(Kol(2), by + bh + S(12), bw, bh), mf.timerSim.Enabled ? "Simulator uit" : "Simulator aan", "player-play_licht_64", async () =>
             {

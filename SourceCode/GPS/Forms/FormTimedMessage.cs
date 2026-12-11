@@ -36,6 +36,32 @@ namespace AgOpenGPS
             this.Top = 20;
         }
 
+        // Johan: a short notice must not take the focus from the map, and a tap on it just closes it
+        // (tablet v15: a quick second tap on 3D landed on the notice instead of the button)
+        protected override bool ShowWithoutActivation => true;
+
+        protected override CreateParams CreateParams
+        {
+            get
+            {
+                var cp = base.CreateParams;
+                cp.ExStyle |= 0x08000000; // WS_EX_NOACTIVATE
+                return cp;
+            }
+        }
+
+        protected override void OnLoad(EventArgs e)
+        {
+            base.OnLoad(e);
+            Sluitbaar(this);
+        }
+
+        private void Sluitbaar(Control c)
+        {
+            c.Click += (s, a) => { if (!IsDisposed) Close(); };
+            foreach (Control k in c.Controls) Sluitbaar(k);
+        }
+
         private void timer1_Tick(object sender, EventArgs e)
         {
             timer1.Enabled = false;
