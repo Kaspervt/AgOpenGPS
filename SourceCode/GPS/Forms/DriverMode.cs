@@ -192,8 +192,10 @@ namespace AgOpenGPS
                 sluit.Bounds = new System.Drawing.Rectangle(c.Width - marge - bw, c.Height - marge - bh, bw, bh);
                 ververs.Bounds = new System.Drawing.Rectangle(sluit.Left - marge - bw, sluit.Top, bw, bh);
                 rtb.Bounds = new System.Drawing.Rectangle(marge, marge, c.Width - 2 * marge, sluit.Top - 2 * marge);
-                if (rtb is RichTextBox rt && !rt.WordWrap) rt.WordWrap = true;   // long lines ran off the right edge
             };
+            // long lines ran off the right edge; set once before the handle exists:
+            // changing WordWrap inside Layout recreated the RichTextBox during WM_CREATE and crashed in MsftEdit (tablet 11-12)
+            if (log.Controls["rtbLogViewer"] is RichTextBox rt) rt.WordWrap = true;
             log.Show(this);
         }
         public void BeheerShowOriginal()
