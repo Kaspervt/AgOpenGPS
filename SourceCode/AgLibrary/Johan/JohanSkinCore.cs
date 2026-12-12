@@ -363,7 +363,8 @@ namespace AgLibrary.Johan
                                     // keep the icon square and centered inside non-square originals; a large
                                     // illustration slot gets an icon of button size, not one filling the slot
                                     int s = Math.Min(size.Width, size.Height);
-                                    if (mee) s = Math.Min(s, JohanTheme.S(96));
+                                    // the own drawings (j-) carry detail: they may fill more of a large tile
+                                    if (mee) s = Math.Min(s, JohanTheme.S(Path.GetFileName(path).StartsWith("j-") ? 150 : 96));
                                     g.DrawImage(src, (size.Width - s) / 2, (size.Height - s) / 2, s, s);
                                 }
                                 result = bmp;

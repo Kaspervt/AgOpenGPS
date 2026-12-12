@@ -17,7 +17,7 @@ from PIL import Image
 
 INKT = {"licht": "#f8fafc", "donker": "#1f2937", "groen": "#16a34a", "rood": "#dc2626"}
 GROEN, ROOD, BLAUW, GEEL = "#22c55e", "#ef4444", "#3b82f6", "#f59e0b"
-MAAT = 128
+MAAT = 256  # groter dan de Tabler-set: deze vullen een grote tegel
 D = 2.6  # lijndikte in een vak van 48
 
 

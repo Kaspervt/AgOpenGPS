@@ -335,7 +335,8 @@ namespace AgLibrary.Johan
                     var md = bb.FlatAppearance.MouseDownBackColor;
                     if (md.IsEmpty || (md.A != 0 && IsNeutral(md) && Lum(md) > 0.35)) bb.FlatAppearance.MouseDownBackColor = PanelLight;
                     // a tinted (aan) button gets a light border of its family
-                    foreach (char f in "grab") if (bb.BackColor.ToArgb() == Diep(f).ToArgb()) { bb.FlatAppearance.BorderColor = Rand(f); bb.FlatAppearance.BorderSize = Math.Max(2, bb.FlatAppearance.BorderSize); }
+                    // not for plain blue buttons: the settings side menu then looked all selected (tablet v22)
+                    foreach (char f in "grab") if (bb.BackColor.ToArgb() == Diep(f).ToArgb() && !(f == 'b' && bb is Button)) { bb.FlatAppearance.BorderColor = Rand(f); bb.FlatAppearance.BorderSize = Math.Max(2, bb.FlatAppearance.BorderSize); }
                 }
             }
             finally { bezig = false; }
@@ -450,6 +451,20 @@ namespace AgLibrary.Johan
                 if (!IsLight && (c is TextBox || c is NumericUpDown))
                 {
                     if (IsNeutral(c.BackColor) || c.BackColor == Panel) c.BackColor = PanelLight;
+                    // a disabled field shows its value in the system grey: on the light field that was
+                    // grey on grey (tablet v22, Antenne); the field goes to the canvas colour instead
+                    if (veldGezet.Add(c))
+                    {
+                        EventHandler zet = (s, e) =>
+                        {
+                            var v = (Control)s;
+                            if (v.BackColor.ToArgb() == PanelLight.ToArgb() || v.BackColor.ToArgb() == Bg.ToArgb())
+                                v.BackColor = v.Enabled ? PanelLight : Bg;
+                        };
+                        c.EnabledChanged += zet;
+                        c.Disposed += (s, e) => veldGezet.Remove((Control)s);
+                        zet(c, EventArgs.Empty);
+                    }
                     if (c is TextBox t1) t1.BorderStyle = BorderStyle.None;
                     else
                     {
@@ -533,6 +548,7 @@ namespace AgLibrary.Johan
 
         private static readonly HashSet<ButtonBase> uitGezet = new HashSet<ButtonBase>();
         private static readonly HashSet<Control> randGezet = new HashSet<Control>();
+        private static readonly HashSet<Control> veldGezet = new HashSet<Control>();
 
         // a disabled button the way the Johan screens show it: its own colour faded into the canvas,
         // picture at half strength, text in the muted grey; same places as the enabled button
@@ -555,7 +571,7 @@ namespace AgLibrary.Johan
             Color eigen = b.BackColor.A == 0 ? (b.Parent?.BackColor ?? Bg) : b.BackColor;
             Color ouder = b.Parent?.BackColor ?? Bg;
             if (ouder.A == 0) ouder = Bg;
-            Color vlak = Color.FromArgb((eigen.R + ouder.R) / 2, (eigen.G + ouder.G) / 2, (eigen.B + ouder.B) / 2);
+            Color vlak = Color.FromArgb((eigen.R * 3 + ouder.R * 2) / 5, (eigen.G * 3 + ouder.G * 2) / 5, (eigen.B * 3 + ouder.B * 2) / 5);   // a chosen (green) option stays recognisable
             using (var f = new SolidBrush(vlak)) g.FillRectangle(f, b.ClientRectangle);
             var binnen = new Rectangle(b.Padding.Left, b.Padding.Top, b.Width - b.Padding.Horizontal, b.Height - b.Padding.Vertical);
             using (var ia = new ImageAttributes())
