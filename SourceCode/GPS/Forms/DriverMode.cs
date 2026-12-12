@@ -238,7 +238,7 @@ namespace AgOpenGPS
             if (johanLijnKlein == null) { johanLijnKlein = JohanTheme.Font(12F); johanLijnGroot = lblJLijn.Font; }
             Font groot = johanLijnGroot;
             int ruimte = Math.Max(1, lblJLijn.Width - S(4));
-            string vast(string t) => t.Replace(' ', '\u00A0');
+            string vast(string t) => t;
             bool past(string t, Font f) => TextRenderer.MeasureText(vast(t), f).Width <= ruimte;
             string tekst = naam; Font font = groot;
             if (voorvoegsel && past("Lijn:  " + naam, groot)) tekst = "Lijn:  " + naam;
@@ -247,6 +247,17 @@ namespace AgOpenGPS
             if (!ReferenceEquals(lblJLijn.Font, font)) lblJLijn.Font = font;
             if (lblJLijn.Text != tekst) lblJLijn.Text = tekst;
             lblJLijn.AccessibleName = naam;
+        }
+
+        // a Label wraps a long word inside the word ("Noordoostk / ant", tablet v29): draw one centred line, "…" at the end
+        private sealed class JohanEenRegel : Label
+        {
+            protected override void OnPaint(PaintEventArgs e)
+            {
+                TextRenderer.DrawText(e.Graphics, Text, Font, ClientRectangle, ForeColor,
+                    TextFormatFlags.SingleLine | TextFormatFlags.VerticalCenter | TextFormatFlags.Left
+                    | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
+            }
         }
 
         private Label JohanLabel(string text, float size, FontStyle style, Color color)
@@ -288,8 +299,7 @@ namespace AgOpenGPS
             btnJPerceel.Padding = new Padding(S(8), 0, S(8), 0);
             btnJPerceel.Click += (s, e) => btnJobMenu_Click(btnJobMenu, EventArgs.Empty);
 
-            lblJLijn = JohanLabel("", 14F, FontStyle.Regular, JohanTheme.Text);
-            lblJLijn.AutoEllipsis = true;
+            lblJLijn = new JohanEenRegel { Font = JohanTheme.Font(14F), ForeColor = JohanTheme.Text, BackColor = Color.Transparent, AutoSize = false };
 
             btnJWerktuig = JohanButton("Werktuig", "tool_licht_64", 24, 14F, false);
             btnJWerktuig.TextAlign = ContentAlignment.MiddleLeft;
@@ -617,7 +627,7 @@ namespace AgOpenGPS
 
                 // top bar contents (design pixels through S())
                 int y = S(12), bh = JohanTopH - S(24), x = S(16);
-                int speedW = S(210), trekkerW = S(150), rtkW = S(210), g8 = S(8), g12 = S(12), g16 = S(16);
+                int speedW = S(210), trekkerW = S(150), rtkW = S(190), g8 = S(8), g12 = S(12), g16 = S(16);
                 // right block first (speed, trekker, RTK, four square buttons), the left block gets what is left
                 int rightW = g16 + speedW + trekkerW + rtkW + g12 + 4 * (bh + g8);
                 int leftW = Math.Max(S(420), w - rightW - S(32));
