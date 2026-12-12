@@ -134,15 +134,15 @@ def achteraanzicht(cx, cy, hoek, k="I"):
 
 
 def schakelaar(dicht, lamp_aan):
-    out = [cirkel(8, 30, 2.4, "I", fill="I", sw=1), cirkel(24, 30, 2.4, "I", fill="I", sw=1),
-           lijn(2, 30, 6, 30), lijn(26, 30, 30, 30)]
-    out.append(lijn(9.5, 29, 23, 29) if dicht else lijn(9.5, 28.5, 21, 19))
-    gloed = GEEL if lamp_aan else "none"
-    out += [pad("M36 24 a6 6 0 1 1 6 0 c0 3 -1.5 4 -1.5 6 h-3 c0 -2 -1.5 -3 -1.5 -6 z".replace("a6 6 0 1 1 6 0", "a6 6 0 1 1 6 0"),
-                GEEL if lamp_aan else "I", D, fill=gloed if lamp_aan else "none"),
-            lijn(37.6, 34, 40.4, 34), lijn(30, 30, 33, 30)]
+    """werkschakelaar: schakelaar links, lamp rechts (aan als de schakelaar dicht is)"""
+    out = [lijn(2, 30, 8, 30), cirkel(10, 30, 2.6, "I", fill="I", sw=1), cirkel(24, 30, 2.6, "I", fill="I", sw=1)]
+    out.append(lijn(11.5, 29, 22, 27) if dicht else lijn(11.5, 28.5, 21, 15))
+    out.append(pad("M26.6 30 H31", "I"))
+    k = GEEL if lamp_aan else "I"
+    out.append(pad("M31 26 a8 8 0 1 1 10 0 c0 4 -2 5 -2 8 h-6 c0 -3 -2 -4 -2 -8 z", k, D, fill=GEEL if lamp_aan else "none"))
+    out.append(lijn(34, 38.5, 38, 38.5, k))
     if lamp_aan:
-        out += [lijn(39, 10, 39, 13, GEEL), lijn(31, 13, 33, 15, GEEL), lijn(47, 13, 45, 15, GEEL)]
+        out += [lijn(36, 5, 36, 8, GEEL), lijn(26, 9, 28.5, 11.5, GEEL), lijn(46, 9, 43.5, 11.5, GEEL)]
     return "".join(out)
 
 

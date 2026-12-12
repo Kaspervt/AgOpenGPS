@@ -372,8 +372,29 @@ namespace AgLibrary.Johan
             }
         }
 
+        // the few upstream texts that are fixed in the designer instead of the language files
+        private static readonly Dictionary<string, string> engels = new Dictionary<string, string>
+        {
+            { "Antenna Type", "Antennetype" },
+            { "Fix Jump Distance", "Maximale fixsprong" },
+            { "0 to Disable", "0 = uit" },
+        };
+
         private static void ApplyEen(Control c)
         {
+            if (!string.IsNullOrEmpty(c.Text) && engels.TryGetValue(c.Text, out string nl)) c.Text = nl;
+
+            // a short text centred over a centred picture runs through the picture (tablet v23, "Dual"
+            // and "Fix" over the antenna drawings): picture to the top, text to the bottom when it fits
+            if (c is ButtonBase bt && bt.Image != null && !string.IsNullOrEmpty(bt.Text)
+                && bt.ImageAlign == ContentAlignment.MiddleCenter && bt.TextAlign == ContentAlignment.MiddleCenter
+                && bt.TextImageRelation == TextImageRelation.Overlay
+                && bt.Height >= bt.Image.Height + bt.Font.Height + 6)
+            {
+                bt.ImageAlign = ContentAlignment.TopCenter;
+                bt.TextAlign = ContentAlignment.BottomCenter;
+            }
+
             // a disabled button draws its text in the system's dark grey, unreadable on the dark
             // canvas (tablet 12-12, Schakelaars: "Secties: Manueel"); redraw it dimmed instead
             if (c is ButtonBase knop && !IsLight && uitGezet.Add(knop))
@@ -596,7 +617,7 @@ namespace AgLibrary.Johan
             if ((a & (0x001 | 0x010 | 0x100)) != 0) fl |= TextFormatFlags.Left;
             else if ((a & (0x002 | 0x020 | 0x200)) != 0) fl |= TextFormatFlags.HorizontalCenter;
             else fl |= TextFormatFlags.Right;
-            TextRenderer.DrawText(g, b.Text, b.Font, r, Muted, fl);
+            TextRenderer.DrawText(g, b.Text, b.Font, r, IsLight ? Muted : Color.FromArgb(176, 186, 202), fl);   // lighter than Muted: still read as off, but readable
         }
 
         private static Rectangle Uitlijnen(Size z, ContentAlignment al, Rectangle r)
