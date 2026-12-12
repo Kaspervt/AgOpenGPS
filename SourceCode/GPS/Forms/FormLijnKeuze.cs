@@ -38,7 +38,8 @@ namespace AgOpenGPS
             Bounds = new Rectangle(scr.Right - S(96) - w, top, w, h);
             BuildLayout();
 
-            tick.Tick += (s, e) => { Highlight(); if (++stil >= 16) Close(); };   // 8 s without a tap
+            // 8 s closed the list while a choice was still being made (rij-ronde v28): 20 s without a tap
+            tick.Tick += (s, e) => { Highlight(); if (++stil >= 40) Close(); };
             Load += (s, e) => { Highlight(); tick.Start(); };
             FormClosed += (s, e) => { tick.Stop(); tick.Dispose(); };
         }
@@ -126,7 +127,7 @@ namespace AgOpenGPS
         // Called by the list itself and by "Andere lijn" after a cycle step
         public void Highlight()
         {
-            stil = Math.Min(stil, 15);
+            stil = Math.Min(stil, 39);
             for (int k = 0; k < knoppen.Count; k++)
             {
                 bool huidig = idx[k] == mf.trk.idx;

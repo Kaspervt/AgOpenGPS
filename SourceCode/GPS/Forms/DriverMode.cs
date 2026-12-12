@@ -230,6 +230,25 @@ namespace AgOpenGPS
             return b;
         }
 
+        // the line name in the top bar wrapped to a second line and fell off ("Lijn:" alone, rij-ronde v28):
+        // one line always, "Lijn:" only when there is room, then a smaller font, then "…"
+        private Font johanLijnKlein, johanLijnGroot;
+        private void JohanLijnTekst(string naam, bool voorvoegsel)
+        {
+            if (johanLijnKlein == null) { johanLijnKlein = JohanTheme.Font(12F); johanLijnGroot = lblJLijn.Font; }
+            Font groot = johanLijnGroot;
+            int ruimte = Math.Max(1, lblJLijn.Width - S(4));
+            string vast(string t) => t.Replace(' ', '\u00A0');
+            bool past(string t, Font f) => TextRenderer.MeasureText(vast(t), f).Width <= ruimte;
+            string tekst = naam; Font font = groot;
+            if (voorvoegsel && past("Lijn:  " + naam, groot)) tekst = "Lijn:  " + naam;
+            else if (!past(naam, groot)) font = johanLijnKlein;
+            tekst = vast(tekst);
+            if (!ReferenceEquals(lblJLijn.Font, font)) lblJLijn.Font = font;
+            if (lblJLijn.Text != tekst) lblJLijn.Text = tekst;
+            lblJLijn.AccessibleName = naam;
+        }
+
         private Label JohanLabel(string text, float size, FontStyle style, Color color)
         {
             return new Label
@@ -270,6 +289,7 @@ namespace AgOpenGPS
             btnJPerceel.Click += (s, e) => btnJobMenu_Click(btnJobMenu, EventArgs.Empty);
 
             lblJLijn = JohanLabel("", 14F, FontStyle.Regular, JohanTheme.Text);
+            lblJLijn.AutoEllipsis = true;
 
             btnJWerktuig = JohanButton("Werktuig", "tool_licht_64", 24, 14F, false);
             btnJWerktuig.TextAlign = ContentAlignment.MiddleLeft;
@@ -718,8 +738,8 @@ namespace AgOpenGPS
             else if (trk.idx > -1 && trk.idx < trk.gArr.Count) lijn = trk.gArr[trk.idx].name;
             else lijn = null;
             // short texts: "Lijn:  Geen lijnen" was cut to "Geen" in the top bar at 150 % (tablet, 11-12)
-            if (lijn == null) lblJLijn.Text = trk.gArr.Count == 0 ? "Geen lijn" : "Kies een lijn";
-            else lblJLijn.Text = lijn == "" ? "" : "Lijn:  " + lijn;
+            if (lijn == null) JohanLijnTekst(trk.gArr.Count == 0 ? "Geen lijn" : "Kies een lijn", false);
+            else JohanLijnTekst(lijn, lijn != "");
             lblJLijn.Visible = isJobStarted;
 
             // upstream lines the section buttons up again after a field opens; keep them away.
