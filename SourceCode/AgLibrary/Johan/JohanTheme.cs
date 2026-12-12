@@ -389,7 +389,9 @@ namespace AgLibrary.Johan
             if (c is ButtonBase bt && bt.Image != null && !string.IsNullOrEmpty(bt.Text)
                 && bt.ImageAlign == ContentAlignment.MiddleCenter && bt.TextAlign == ContentAlignment.MiddleCenter
                 && bt.TextImageRelation == TextImageRelation.Overlay
-                && bt.Text.Length <= 12 && bt.Height > bt.Font.Height * 3)
+                && bt.Text.Length <= 12 && bt.Height > bt.Font.Height * 3
+                // only when picture and text cannot stand side by side (tablet v25: Hervat and Easy Drive fit in width)
+                && bt.Width < bt.Image.Width + TextRenderer.MeasureText(bt.Text, bt.Font).Width + 16)
             {
                 // picture too tall for both (tablet v24): a smaller copy makes room for the text
                 int ruimte = bt.Height - bt.Font.Height - 8;
