@@ -64,7 +64,7 @@ namespace AgOpenGPS
 
             rtbLogViewer.SuspendLayout();
             rtbLogViewer.Text = fileContent
-                + "\r\n **** Current Session Below *****\r\n\r\n"
+                + "\r\n\r\n **** Current Session Below *****\r\n\r\n"
                 + Log.sbEvents.ToString();
             ScrollToBottom();
             rtbLogViewer.ResumeLayout();

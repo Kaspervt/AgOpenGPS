@@ -523,6 +523,8 @@ namespace AgOpenGPS
 
         private void tabTSections_Enter(object sender, EventArgs e)
         {
+            lblInchCm2.Text = mf.unitsInCm.ToString();   // Johan fork: the label is on this page but was only set on tabTConfig ("400 Inch" in metric)
+
             if (mf.isJobStarted)
             {
                 if (mf.autoBtnState == btnStates.Auto)

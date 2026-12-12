@@ -525,6 +525,7 @@ namespace AgLibrary.Johan
                     }
                 }
                 else if (c is TextBoxBase tb) tb.BorderStyle = BorderStyle.FixedSingle;
+                if (c is ListView lv && !IsLight) LijstDonker(lv);
                 if (c is DataGridView g)
                 {
                     g.BackgroundColor = Bg;
@@ -588,6 +589,32 @@ namespace AgLibrary.Johan
 
         private static readonly HashSet<ButtonBase> uitGezet = new HashSet<ButtonBase>();
         private static readonly HashSet<Control> randGezet = new HashSet<Control>();
+        private static readonly HashSet<Control> lijstGezet = new HashSet<Control>();
+
+        // a list keeps a white header and white scroll bars on the dark pages (Laad bestand, tablet v27):
+        // the dark Explorer style darkens the bars, the header is drawn here
+        private static void LijstDonker(ListView lv)
+        {
+            if (!lijstGezet.Add(lv)) return;
+            lv.Disposed += (s, e) => lijstGezet.Remove((Control)s);
+            if (lv.IsHandleCreated) DonkerThema(lv);
+            lv.HandleCreated += (s, e) => DonkerThema((Control)s);
+            if (lv.View != View.Details) return;
+            lv.OwnerDraw = true;
+            lv.DrawColumnHeader += (s, e) =>
+            {
+                var l = (ListView)s;
+                using (var f = new SolidBrush(Bar)) e.Graphics.FillRectangle(f, e.Bounds);
+                using (var pen = new Pen(Bg)) e.Graphics.DrawLine(pen, e.Bounds.Right - 1, e.Bounds.Top, e.Bounds.Right - 1, e.Bounds.Bottom);
+                var r = new Rectangle(e.Bounds.X + S(6), e.Bounds.Y, Math.Max(1, e.Bounds.Width - S(10)), e.Bounds.Height);
+                var fl = TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix
+                    | (e.Header.TextAlign == HorizontalAlignment.Right ? TextFormatFlags.Right
+                       : e.Header.TextAlign == HorizontalAlignment.Center ? TextFormatFlags.HorizontalCenter : TextFormatFlags.Left);
+                TextRenderer.DrawText(e.Graphics, e.Header.Text, l.Font, r, Text, fl);
+            };
+            lv.DrawItem += (s, e) => e.DrawDefault = true;
+            lv.DrawSubItem += (s, e) => e.DrawDefault = true;
+        }
         private static readonly HashSet<Control> veldGezet = new HashSet<Control>();
 
         // a disabled button the way the Johan screens show it: its own colour faded into the canvas,

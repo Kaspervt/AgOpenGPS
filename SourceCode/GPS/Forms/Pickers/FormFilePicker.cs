@@ -34,6 +34,8 @@ namespace AgOpenGPS
             btnOpenExistingLv.Text = gStr.gsUseSelected;
             labelDeleteField.Text = gStr.gsDeleteField;
             labelCancel.Text = gStr.gsCancel;
+            // Johan fork: the long Dutch text ran over the folder icon (tablet v27): icon beside the text
+            btnOpenExistingLv.TextImageRelation = TextImageRelation.ImageBeforeText;
         }
 
         private void FormFilePicker_Load(object sender, EventArgs e)
@@ -280,6 +282,7 @@ namespace AgOpenGPS
         {
             column.Text = text;
             column.Width = width;
+            JohanPasTekst.Kolommen(lvLines);   // Johan fork: fit the columns to the list at 150 %
         }
 
         private void ShowNoFieldsMessage()

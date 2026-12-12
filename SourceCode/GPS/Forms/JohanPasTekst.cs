@@ -109,9 +109,11 @@ namespace AgOpenGPS
             {
                 foreach (Control c in Alle(root))
                 {
-                    if (!c.Visible || string.IsNullOrEmpty(c.Text) || c.Width <= 0) continue;
+                    if (!c.Visible || c.Width <= 0) continue;
+                    // a list has no text of its own: the check on Text skipped every list (tablet v27, Laad bestand)
+                    if (c is ListView lv) { Kolommen(lv); continue; }
+                    if (string.IsNullOrEmpty(c.Text)) continue;
                     if (c is Label || c is ButtonBase) PasEen(c);
-                    else if (c is ListView lv) Kolommen(lv);
                 }
             }
             catch (Exception ex) { Log.EventWriter("Johan pas tekst: " + ex.Message); }
@@ -119,18 +121,20 @@ namespace AgOpenGPS
 
         // list columns are set in pixels for 100 %: at 150 % "Afstand" and "Areaal" showed only "5.7…".
         // Keep the designer's proportions but fill the list width, and never narrower than the header text.
-        private static void Kolommen(ListView lv)
+        public static void Kolommen(ListView lv)
         {
-            if (lv.View != View.Details || lv.Columns.Count == 0) return;
+            if (lv.View != View.Details || lv.Columns.Count == 0 || !lv.IsHandleCreated) return;
             int totaal = 0;
             foreach (ColumnHeader k in lv.Columns) totaal += Math.Max(1, k.Width);
-            int ruimte = lv.ClientSize.Width - SystemInformation.VerticalScrollBarWidth - 4;
+            int ruimte = lv.ClientSize.Width - 1;   // ClientSize already leaves out a visible scroll bar; a gap showed a white header end
             if (ruimte <= 0) return;
             int over = ruimte;
             for (int i = lv.Columns.Count - 1; i >= 1; i--)
             {
                 var k = lv.Columns[i];
                 int kop = TextRenderer.MeasureText(k.Text + "  ", lv.Font).Width + 24;
+                foreach (ListViewItem it in lv.Items)
+                    if (i < it.SubItems.Count) kop = Math.Max(kop, TextRenderer.MeasureText(it.SubItems[i].Text.Trim() + "  ", lv.Font).Width + 16);
                 int w = Math.Max(kop, (int)((long)k.Width * ruimte / totaal));
                 k.Width = w;
                 over -= w;

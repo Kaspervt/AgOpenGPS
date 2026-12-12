@@ -119,6 +119,9 @@ namespace AgOpenGPS
             tab1.SelectedTab = tabSummary;
             // Johan fork: the buttons on the settings page open the tab they are about (tablet 11-12)
             if (!string.IsNullOrEmpty(JohanTab) && tab1.TabPages[JohanTab] is TabPage johanPagina) tab1.SelectedTab = johanPagina;
+            // Johan fork: an opened chapter ran off the bottom of the menu (Werktuig, 15 buttons, tablet v27): scroll it
+            panelLeftSideMenu.AutoScroll = true;
+            JohanVingerScroll.Koppel(panelLeftSideMenu);
             //Label translations
             //configload-save
             labelUnitsBottom.Text = gStr.gsUnits + ":";
