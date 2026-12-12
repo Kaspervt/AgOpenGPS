@@ -287,6 +287,9 @@ namespace AgOpenGPS
             johanLayoutBusy = false;
             LayoutJohan();
             UpdateJohanBars();
+            // the texts were fitted once at start; new bars after a theme switch got the full 14 pt and
+            // "Eimeren bieten 1" became "Eimeren bi..." (tablet v31): fit them again once they are shown
+            BeginInvoke((Action)(() => { if (panelJohanTop != null && !panelJohanTop.IsDisposed) { JohanPasTekst.Pas(panelJohanTop); JohanPasTekst.Pas(panelJohanBottom); } }));
         }
 
         private void BuildJohanBars()
