@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Drawing.Imaging;
 using System.Windows.Forms;
 using AgLibrary.Logging;
 
@@ -372,6 +373,14 @@ namespace AgLibrary.Johan
 
         private static void ApplyEen(Control c)
         {
+            // a disabled button draws its text in the system's dark grey, unreadable on the dark
+            // canvas (tablet 12-12, Schakelaars: "Secties: Manueel"); redraw it dimmed instead
+            if (c is ButtonBase knop && !IsLight && uitGezet.Add(knop))
+            {
+                knop.Paint += UitTekenen;
+                knop.EnabledChanged += (s, e) => ((Control)s).Invalidate();
+                knop.Disposed += (s, e) => uitGezet.Remove((ButtonBase)s);
+            }
 
             // the OpenGL views draw themselves
             string type = c.GetType().Name;
@@ -442,7 +451,23 @@ namespace AgLibrary.Johan
                 {
                     if (IsNeutral(c.BackColor) || c.BackColor == Panel) c.BackColor = PanelLight;
                     if (c is TextBox t1) t1.BorderStyle = BorderStyle.None;
-                    else ((NumericUpDown)c).BorderStyle = BorderStyle.None;
+                    else
+                    {
+                        ((NumericUpDown)c).BorderStyle = BorderStyle.None;
+                        // the field without spin buttons leaves a few pixels beside its text box in the
+                        // system colour: a white or yellow tick next to the number (tablet 12-12)
+                        if (randGezet.Add(c))
+                        {
+                            c.Paint += (s, e) =>
+                            {
+                                var n = (Control)s;
+                                Color k = n.Controls.Count > 1 ? n.Controls[1].BackColor : n.BackColor;
+                                using (var f = new SolidBrush(k)) e.Graphics.FillRectangle(f, n.ClientRectangle);
+                            };
+                            c.Disposed += (s, e) => randGezet.Remove((Control)s);
+                            c.Invalidate();
+                        }
+                    }
                 }
                 else if (c is TextBoxBase tb) tb.BorderStyle = BorderStyle.FixedSingle;
                 if (c is DataGridView g)
@@ -505,6 +530,80 @@ namespace AgLibrary.Johan
         }
 
         private static readonly HashSet<GroupBox> kaartGezet = new HashSet<GroupBox>();
+
+        private static readonly HashSet<ButtonBase> uitGezet = new HashSet<ButtonBase>();
+        private static readonly HashSet<Control> randGezet = new HashSet<Control>();
+
+        // a disabled button the way the Johan screens show it: its own colour faded into the canvas,
+        // picture at half strength, text in the muted grey; same places as the enabled button
+        private static void UitTekenen(object s, PaintEventArgs e)
+        {
+            var b = (ButtonBase)s;
+            if (b.Enabled || IsLight) return;
+            if ((b is CheckBox cb0 && cb0.Appearance != Appearance.Button) || (b is RadioButton rb0 && rb0.Appearance != Appearance.Button))
+            {
+                // the box keeps its system look; only the grey text is redrawn
+                if (string.IsNullOrEmpty(b.Text)) return;
+                var tv = new Rectangle(S(18), 0, b.Width - S(18), b.Height);
+                Color ac = b.BackColor.A == 0 ? (b.Parent?.BackColor ?? Bg) : b.BackColor;
+                if (ac.A == 0) ac = Bg;
+                using (var f = new SolidBrush(ac)) e.Graphics.FillRectangle(f, tv);
+                TekstUit(b, e.Graphics, tv);
+                return;
+            }
+            var g = e.Graphics;
+            Color eigen = b.BackColor.A == 0 ? (b.Parent?.BackColor ?? Bg) : b.BackColor;
+            Color ouder = b.Parent?.BackColor ?? Bg;
+            if (ouder.A == 0) ouder = Bg;
+            Color vlak = Color.FromArgb((eigen.R + ouder.R) / 2, (eigen.G + ouder.G) / 2, (eigen.B + ouder.B) / 2);
+            using (var f = new SolidBrush(vlak)) g.FillRectangle(f, b.ClientRectangle);
+            var binnen = new Rectangle(b.Padding.Left, b.Padding.Top, b.Width - b.Padding.Horizontal, b.Height - b.Padding.Vertical);
+            using (var ia = new ImageAttributes())
+            {
+                ia.SetColorMatrix(new ColorMatrix { Matrix33 = 0.45f });
+                if (b.BackgroundImage != null) PlaatjeUit(g, b.BackgroundImage, Achtergrondvak(b.BackgroundImage, b.BackgroundImageLayout, b.ClientRectangle), ia);
+                if (b.Image != null) PlaatjeUit(g, b.Image, Uitlijnen(b.Image.Size, b.ImageAlign, binnen), ia);
+            }
+            if (!string.IsNullOrEmpty(b.Text)) TekstUit(b, g, binnen);
+        }
+
+        private static void PlaatjeUit(Graphics g, Image img, Rectangle r, ImageAttributes ia)
+        {
+            try { g.DrawImage(img, r, 0, 0, img.Width, img.Height, GraphicsUnit.Pixel, ia); } catch { }
+        }
+
+        private static void TekstUit(ButtonBase b, Graphics g, Rectangle r)
+        {
+            var fl = TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix;
+            int a = (int)b.TextAlign;
+            fl |= (a & 0x111) != 0 ? TextFormatFlags.Top : (a & 0x222) != 0 ? TextFormatFlags.VerticalCenter : TextFormatFlags.Bottom;
+            if ((a & (0x001 | 0x010 | 0x100)) != 0) fl |= TextFormatFlags.Left;
+            else if ((a & (0x002 | 0x020 | 0x200)) != 0) fl |= TextFormatFlags.HorizontalCenter;
+            else fl |= TextFormatFlags.Right;
+            TextRenderer.DrawText(g, b.Text, b.Font, r, Muted, fl);
+        }
+
+        private static Rectangle Uitlijnen(Size z, ContentAlignment al, Rectangle r)
+        {
+            int a = (int)al;
+            int x = (a & 0x111) != 0 ? r.X : (a & 0x222) != 0 ? r.X + (r.Width - z.Width) / 2 : r.Right - z.Width;
+            int y = a <= 0x004 ? r.Y : a <= 0x040 ? r.Y + (r.Height - z.Height) / 2 : r.Bottom - z.Height;
+            return new Rectangle(x, y, z.Width, z.Height);
+        }
+
+        private static Rectangle Achtergrondvak(Image img, ImageLayout lay, Rectangle r)
+        {
+            switch (lay)
+            {
+                case ImageLayout.Stretch: return r;
+                case ImageLayout.Center: return new Rectangle(r.X + (r.Width - img.Width) / 2, r.Y + (r.Height - img.Height) / 2, img.Width, img.Height);
+                case ImageLayout.Zoom:
+                    float f = Math.Min((float)r.Width / img.Width, (float)r.Height / img.Height);
+                    int w = (int)(img.Width * f), h = (int)(img.Height * f);
+                    return new Rectangle(r.X + (r.Width - w) / 2, r.Y + (r.Height - h) / 2, w, h);
+                default: return new Rectangle(r.X, r.Y, img.Width, img.Height);
+            }
+        }
 
         private static void KaartTekenen(object s, PaintEventArgs e)
         {

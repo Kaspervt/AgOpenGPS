@@ -9,7 +9,8 @@ Gebruik:
 
 Elke bestaande naam in btnImages/johan wordt opnieuw getekend (bestandsnaam blijft *_64.png),
 plus de namen uit nieuwe-iconen.txt (resourcenaam en Tabler-naam per regel; dezelfde lijst
-staat in JohanSkin.cs). kopakker en secties zijn eigen tekeningen en blijven staan.
+staat in JohanSkin.cs). kopakker en secties zijn eigen tekeningen en blijven staan, net als alle j-namen
+(die tekent teken_eigen.py).
 """
 import io
 import os
@@ -30,7 +31,7 @@ def namen(doel):
     al = set()
     for f in os.listdir(doel):
         m = re.match(r"(.+)_(licht|groen|rood|donker)_64\.png$", f)
-        if m and m.group(1) not in EIGEN:
+        if m and m.group(1) not in EIGEN and not m.group(1).startswith("j-"):
             al.add(m.group(1))
     with open(os.path.join(HIER, "nieuwe-iconen.txt"), encoding="utf-8") as f:
         for regel in f:
