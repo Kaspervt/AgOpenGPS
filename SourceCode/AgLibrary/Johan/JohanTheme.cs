@@ -620,7 +620,20 @@ namespace AgLibrary.Johan
                 if (b.BackgroundImage != null) PlaatjeUit(g, b.BackgroundImage, Achtergrondvak(b.BackgroundImage, b.BackgroundImageLayout, b.ClientRectangle), ia);
                 if (b.Image != null) PlaatjeUit(g, b.Image, Uitlijnen(b.Image.Size, b.ImageAlign, binnen), ia);
             }
-            if (!string.IsNullOrEmpty(b.Text)) TekstUit(b, g, binnen);
+            // keep the text beside or under the picture as the button asks (tablet v26: Hervat, Easy Drive)
+            var tekstvak = binnen;
+            if (b.Image != null)
+            {
+                int iw = b.Image.Width + S(4), ih = b.Image.Height + S(2);
+                switch (b.TextImageRelation)
+                {
+                    case TextImageRelation.ImageBeforeText: tekstvak = new Rectangle(binnen.X + iw, binnen.Y, Math.Max(1, binnen.Width - iw), binnen.Height); break;
+                    case TextImageRelation.TextBeforeImage: tekstvak = new Rectangle(binnen.X, binnen.Y, Math.Max(1, binnen.Width - iw), binnen.Height); break;
+                    case TextImageRelation.ImageAboveText: tekstvak = new Rectangle(binnen.X, binnen.Y + ih, binnen.Width, Math.Max(1, binnen.Height - ih)); break;
+                    case TextImageRelation.TextAboveImage: tekstvak = new Rectangle(binnen.X, binnen.Y, binnen.Width, Math.Max(1, binnen.Height - ih)); break;
+                }
+            }
+            if (!string.IsNullOrEmpty(b.Text)) TekstUit(b, g, tekstvak);
         }
 
         private static void PlaatjeUit(Graphics g, Image img, Rectangle r, ImageAttributes ia)
@@ -632,7 +645,7 @@ namespace AgLibrary.Johan
         {
             var fl = TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix;
             int a = (int)b.TextAlign;
-            fl |= (a & 0x111) != 0 ? TextFormatFlags.Top : (a & 0x222) != 0 ? TextFormatFlags.VerticalCenter : TextFormatFlags.Bottom;
+            fl |= a <= 0x004 ? TextFormatFlags.Top : a <= 0x040 ? TextFormatFlags.VerticalCenter : TextFormatFlags.Bottom;   // rows, not columns
             if ((a & (0x001 | 0x010 | 0x100)) != 0) fl |= TextFormatFlags.Left;
             else if ((a & (0x002 | 0x020 | 0x200)) != 0) fl |= TextFormatFlags.HorizontalCenter;
             else fl |= TextFormatFlags.Right;
