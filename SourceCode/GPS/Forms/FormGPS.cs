@@ -324,7 +324,7 @@ namespace AgOpenGPS
             JohanTheme.IsOwnForm = f => f is FormStart || f is FormPerceel || f is FormWerktuig
                                         || f is FormBeheer || f is FormNieuwPerceel || f is FormVerschuif
                                         || f is FormKopakker || f is FormWerktuigBewerken || f is FormAfsluiten || f is FormLijnKeuze || f is FormGetal || f is FormInstellingen || f is FormTekst || f is FormStuurtest
-                                        || f is FormDelen || f is FormOntvangen || f is FormOntvangBar || f is FormVerloop || f is FormAfstellen || f is FormLijnGrens;
+                                        || f is FormDelen || f is FormOntvangen || f is FormOntvangBar || f is FormVerloop || f is FormAfstellen || f is FormLijnGrens || f is FormHelderheid;
             if (Settings.Default.setDisplay_isJohanIcons) JohanSkin.Install();
             if (Settings.Default.setDisplay_isDriverMode)
             {

@@ -233,6 +233,7 @@ namespace AgOpenGPS
 
                             //the pink steer dot reset
                             steerModuleConnectedCounter = 0;
+                            johanStuurprintLaatst = DateTime.UtcNow;   // Johan fork: board status for the own screens
 
                             //Actual PWM
                             mc.pwmDisplay = data[12];

@@ -196,10 +196,10 @@ namespace AgOpenGPS
             string versie = "AgOpenGPS " + pv + " (johan)";
             string trekker = RegistrySettings.vehicleProfileName + ", wielbasis " + VehicleSettings.Default.setVehicle_wheelbase.ToString("0.00") + " m";
             string werktuig = RegistrySettings.toolProfileName + ", " + mf.tool.width.ToString("0.0") + " m";
-            int fq = mf.pn.fixQuality;
+            int fq = mf.JohanFixKwaliteit;
             bool gps = fq > 0 && mf.sentenceCounter < 20;
             string rtk = !gps ? "geen GPS" : fq == 4 ? "RTK fix, correctie " + mf.pn.age.ToString("0") + " s" : fq == 5 ? "RTK float" : fq == 8 ? "simulator" : "GPS zonder RTK";
-            string print = gps && mf.steerModuleConnectedCounter < 30 ? "verbonden" : "niet verbonden";
+            string print = gps && mf.JohanStuurprintOk ? "verbonden" : "niet verbonden";
             string perceel = mf.isJobStarted ? mf.currentFieldDirectory : "geen perceel open";
             string data = RegistrySettings.fieldsDirectory;
             // two columns: a Label has no tab stops

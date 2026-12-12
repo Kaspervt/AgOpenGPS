@@ -257,12 +257,13 @@ namespace AgOpenGPS
         private void UpdateStatus()
         {
             // GPS
-            int fq = mf.pn.fixQuality;
+            int fq = mf.JohanFixKwaliteit;
             bool gpsOk = fq > 0 && mf.sentenceCounter < 20;
-            rows[0].Set(gpsOk ? green : red, gpsOk ? mf.pn.satellitesTracked + " satellieten" : "Geen positie");
+            rows[0].Set(gpsOk ? (fq == 8 ? JohanTheme.Amber : green) : red,
+                !gpsOk ? "Geen positie" : fq == 8 ? "Simulator, geen ontvanger" : mf.pn.satellitesTracked + " satellieten");
 
             // RTK
-            Color rtkColor = fq == 4 || fq == 8 ? green : (fq == 5 ? amber : red);
+            Color rtkColor = fq == 8 ? JohanTheme.Amber : fq == 4 ? green : (fq == 5 ? amber : red);
             string rtkText = fq == 4 ? "RTK fix, correctie " + mf.pn.age.ToString("0") + " s oud"
                            : fq == 5 ? "RTK float, nog niet nauwkeurig"
                            : fq == 8 ? "Simulator"
@@ -270,8 +271,7 @@ namespace AgOpenGPS
             rows[1].Set(rtkColor, rtkText);
 
             // Steer board
-            // the counter only runs inside the position loop, so without GPS it says nothing
-            bool boardOk = gpsOk && mf.steerModuleConnectedCounter < 30;
+            bool boardOk = gpsOk && mf.JohanStuurprintOk;
             rows[2].Set(boardOk ? green : red, boardOk ? "Verbonden" : gpsOk ? "Geen verbinding met de stuurprint" : "Onbekend zonder GPS");
 
             // Tractor: steer angle comes back from the board

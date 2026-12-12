@@ -325,7 +325,12 @@ namespace AgOpenGPS
 
             // dark/light theme; the switch restarts the program so every window follows
             btnJThema = JohanButton("", JohanTheme.IsLight ? "moon_licht_64" : "sun_licht_64", 24, 10F, false);
-            btnJThema.Click += (s, e) => JohanThemeLive(!Settings.Default.setDisplay_isJohanLight);
+            // Johan fork: theme and screen brightness in one small drawer (Kasper 12-12, brightness was hard to reach)
+            btnJThema.Click += (s, e) =>
+            {
+                if (Application.OpenForms["FormHelderheid"] is Form open) { open.Close(); return; }
+                JohanHelderheidOpen(JohanThemaKnopRechthoek());
+            };
 
             // settings in plain sight (the long press on the speed still works too)
             btnJInstellingen = JohanButton("", "settings_licht_64", 24, 10F, false);
@@ -447,6 +452,22 @@ namespace AgOpenGPS
             btnJTerug.Click += (s, e) => { camera.PanX = 0; camera.PanY = 0; btnJTerug.Visible = false; };
             Controls.Add(btnJTerug);
             JohanGestures();
+        }
+
+        // Status as the Johan screens show it (Kasper 12-12: the start screen said RTK and steer board connected
+        // without any receiver or board). The steer counter only counts while the map is drawn, so behind the
+        // start screen it stayed 0 = connected; a time stamp of the last board message does not depend on that.
+        // In the simulator upstream cycles a fake fix quality 2..6, which read as RTK fix and float.
+        public DateTime johanStuurprintLaatst = DateTime.MinValue;
+        public bool JohanStuurprintOk => (DateTime.UtcNow - johanStuurprintLaatst).TotalSeconds < 3;
+        public int JohanFixKwaliteit => timerSim.Enabled ? 8 : pn.fixQuality;
+
+        public Rectangle JohanThemaKnopRechthoek() => btnJThema.RectangleToScreen(btnJThema.ClientRectangle);
+
+        public void JohanHelderheidOpen(Rectangle onder)
+        {
+            if (Application.OpenForms["FormHelderheid"] != null) return;
+            new FormHelderheid(this, onder).Show(this);
         }
 
         // Theme on the clock: light between 7 and 19 h, dark otherwise; checked every tick, switched live once
@@ -765,18 +786,18 @@ namespace AgOpenGPS
 
             btnJWerktuig.Text = RegistrySettings.toolProfileName + "   " + tool.width.ToString("0.0") + " m";
 
-            int fq = pn.fixQuality;
+            int fq = JohanFixKwaliteit;
             bool gpsAlive = fq > 0 && sentenceCounter < 20;
             Color rtkKleur; string rtkTekst;
             if (!gpsAlive) { rtkKleur = JohanTheme.Red; rtkTekst = "Geen GPS"; }
             else if (fq == 4) { rtkKleur = JohanTheme.Green; rtkTekst = "RTK " + pn.age.ToString("0") + " s"; }
             else if (fq == 5) { rtkKleur = JohanTheme.Amber; rtkTekst = "RTK float"; }
-            else if (fq == 8) { rtkKleur = JohanTheme.Green; rtkTekst = "Simulator"; }
+            else if (fq == 8) { rtkKleur = JohanTheme.Amber; rtkTekst = "Simulator"; }
             else { rtkKleur = JohanTheme.Amber; rtkTekst = "GPS zonder RTK"; }
             if (lblJRtk.Dot != rtkKleur || lblJRtk.Text != rtkTekst) { lblJRtk.Dot = rtkKleur; lblJRtk.Text = rtkTekst; lblJRtk.Invalidate(); }
 
             // the counter only runs inside the position loop, so without GPS it says nothing
-            bool steerOk = gpsAlive && steerModuleConnectedCounter < 30;
+            bool steerOk = gpsAlive && JohanStuurprintOk;
             Color trekkerKleur = steerOk ? JohanTheme.Green : JohanTheme.Red;
             if (lblJTrekker.Dot != trekkerKleur) { lblJTrekker.Dot = trekkerKleur; lblJTrekker.Invalidate(); }
 

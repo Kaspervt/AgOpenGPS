@@ -16,9 +16,9 @@ namespace AgOpenGPS
             var k = Hoofdstuk("Verbindingen", "Wat nu aan de tablet hangt.");
 
             // Same sources as the start screen: fix quality, NMEA sentence counter, steer board counter
-            Func<int> fq = () => mf.pn.fixQuality;
+            Func<int> fq = () => mf.JohanFixKwaliteit;
             Func<bool> gpsOk = () => fq() > 0 && mf.sentenceCounter < 20;
-            Func<bool> printOk = () => gpsOk() && mf.steerModuleConnectedCounter < 30;
+            Func<bool> printOk = () => gpsOk() && mf.JohanStuurprintOk;
 
             // The connection profile of this tractor, read once for the hints below
             string profiel = string.IsNullOrEmpty(RegistrySettings.vehicleProfileName) ? JohanAgIO.ActiefProfiel : RegistrySettings.vehicleProfileName;
