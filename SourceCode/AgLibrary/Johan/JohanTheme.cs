@@ -389,8 +389,25 @@ namespace AgLibrary.Johan
             if (c is ButtonBase bt && bt.Image != null && !string.IsNullOrEmpty(bt.Text)
                 && bt.ImageAlign == ContentAlignment.MiddleCenter && bt.TextAlign == ContentAlignment.MiddleCenter
                 && bt.TextImageRelation == TextImageRelation.Overlay
-                && bt.Height >= bt.Image.Height + bt.Font.Height + 6)
+                && bt.Text.Length <= 12 && bt.Height > bt.Font.Height * 3)
             {
+                // picture too tall for both (tablet v24): a smaller copy makes room for the text
+                int ruimte = bt.Height - bt.Font.Height - 8;
+                if (bt.Image.Height > ruimte)
+                {
+                    try
+                    {
+                        float f = (float)ruimte / bt.Image.Height;
+                        var klein = new Bitmap(Math.Max(1, (int)(bt.Image.Width * f)), ruimte);
+                        using (var g = Graphics.FromImage(klein))
+                        {
+                            g.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
+                            g.DrawImage(bt.Image, 0, 0, klein.Width, klein.Height);
+                        }
+                        bt.Image = klein;
+                    }
+                    catch { }
+                }
                 bt.ImageAlign = ContentAlignment.TopCenter;
                 bt.TextAlign = ContentAlignment.BottomCenter;
             }
